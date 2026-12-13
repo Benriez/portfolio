@@ -34,6 +34,14 @@ async function canvasSignature(page: Page): Promise<{ inked: number; hash: numbe
 }
 
 test.describe("Glass knot", () => {
+  // The test browser draws WebGL in software (SwiftShader). Large canvases
+  // take long per frame, so give clicks and polls more room than the
+  // 5-second defaults; a real GPU renders them smoothly.
+  test.use({ actionTimeout: 20_000 });
+  test.beforeEach(() => {
+    test.slow();
+  });
+
   test("is in the hero on load and draws visible geometry", async ({ page }) => {
     await openHome(page);
     const canvas = page.locator("#sculpture");
@@ -44,7 +52,7 @@ test.describe("Glass knot", () => {
       true,
     );
     await expect
-      .poll(async () => (await canvasSignature(page)).inked, { timeout: 8_000 })
+      .poll(async () => (await canvasSignature(page)).inked, { timeout: 20_000 })
       .toBeGreaterThan(400);
   });
 
@@ -63,12 +71,16 @@ test.describe("Glass knot", () => {
     await page.mouse.down();
     await page.mouse.move(x + 120, y + 30, { steps: 8 });
     await page.mouse.up();
-    await expect.poll(async () => (await canvasSignature(page)).hash).not.toBe(before.hash);
+    await expect
+      .poll(async () => (await canvasSignature(page)).hash, { timeout: 20_000 })
+      .not.toBe(before.hash);
 
     const afterDrag = await canvasSignature(page);
     await page.locator("#sculpture").focus();
     await page.keyboard.press("ArrowLeft");
-    await expect.poll(async () => (await canvasSignature(page)).hash).not.toBe(afterDrag.hash);
+    await expect
+      .poll(async () => (await canvasSignature(page)).hash, { timeout: 20_000 })
+      .not.toBe(afterDrag.hash);
   });
 
   test("switches between glass, wireframe and chrome", async ({ page }) => {
@@ -143,7 +155,7 @@ test.describe("Glass knot", () => {
     await openHome(page);
     await expect(page.locator("#stage")).toHaveClass(/\bsoftware\b/);
     await expect
-      .poll(async () => (await canvasSignature(page)).inked, { timeout: 8_000 })
+      .poll(async () => (await canvasSignature(page)).inked, { timeout: 20_000 })
       .toBeGreaterThan(400);
   });
 });
