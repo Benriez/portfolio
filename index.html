@@ -579,7 +579,7 @@ dialog[open]{animation:arrive .24s ease-out}
 :root{--bar:84px}
 @media(max-width:900px){:root{--bar:72px}}
 @media(max-height:500px) and (orientation:landscape){:root{--bar:60px}}
-.site-header{--cyan:#60e4ea;--soft:#b6bfd1;--line:#ffffff20;--glare:#68dfe627;--curve:cubic-bezier(.19,1,.22,1);height:var(--bar);position:sticky;top:0;z-index:10;background:#090c15de;backdrop-filter:blur(20px);border-bottom:1px solid #ffffff0f;font-size:16px;line-height:1.65;font-weight:500;letter-spacing:normal}
+.site-header{--cyan:#60e4ea;--soft:#b6bfd1;--line:#ffffff20;--glare:#68dfe627;--curve:cubic-bezier(.19,1,.22,1);height:var(--bar);position:sticky;top:0;z-index:10;background:#070910ed;backdrop-filter:blur(1.25rem);border-bottom:1px solid #ffffff0f;font-size:16px;line-height:1.65;font-weight:500;letter-spacing:normal}
 .site-header .wrap,.site-header nav,.site-header .tools,.site-header .brand,.site-header .mini,.site-header .btn{display:flex;align-items:center}
 .site-header .wrap{height:100%;justify-content:space-between;position:relative}
 .site-header .brand{font-size:23px;letter-spacing:-.055em;font-weight:790;gap:10px;white-space:nowrap;line-height:1}
@@ -630,6 +630,9 @@ html[data-language-morph="in"]{--lm-ink:1;transition:--lm-ink .45s ease}
 html[data-language-morph] body *{-webkit-text-fill-color:color-mix(in srgb,currentColor calc(var(--lm-ink)*100%),transparent);text-decoration-color:color-mix(in srgb,currentColor calc(var(--lm-ink)*100%),transparent)}
 html[data-language-morph] .language-switch,html[data-language-morph] .language-switch *{-webkit-text-fill-color:currentColor;text-decoration-color:currentColor}
 html[data-language-morph] svg text{fill-opacity:var(--lm-ink)}
+html[data-language-morph] [data-language-gradient]{filter:opacity(var(--lm-ink))}
+html[data-language-morph] ::placeholder{opacity:var(--lm-ink)}
+.language-stars{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none}
 </style>
 </head>
 <body id="top">
@@ -836,6 +839,670 @@ html[data-language-morph] svg text{fill-opacity:var(--lm-ink)}
 </section></main>
 <dialog id="case" aria-labelledby="caseTitle"><div class="dialogbar"><span class="mono" id="num"></span><div class="named language-switch" role="group" data-label="170" aria-label="Sprache" translate="no"><button type="button" class="language-choice" data-lang="de" aria-label="Deutsch" aria-pressed="true">DE</button><button type="button" class="language-choice" data-lang="en" aria-label="English" aria-pressed="false">EN</button></div><button class="named dismiss" data-label="179" aria-label="Schließen"><svg aria-hidden="true" class="ico"><use href="#close"/></svg></button></div>
 <div id="inside"></div><button id="next"><span class="translation" data-msg="169">Nächstes Projekt</span><svg aria-hidden="true" class="ico"><use href="#arrow"/></svg></button></dialog>
+<script type="text/plain" id="stars-src">
+'use strict';
+/* ============================================================
+   STAR CLOUD for the language switch (started by language.js)
+   Runs in a worker on an OffscreenCanvas, so the stars keep moving while the
+   page changes language on the main thread.
+   Each star follows one curve per phase. Lifting off, it leaves its glyph for
+   a spot in the cloud. Gathering, it sets off from where it is with the speed
+   it has and comes to rest on a glyph of the new text. A slow current runs
+   through both phases, so the motion never stops, and neighbouring stars
+   move together like smoke instead of each on its own.
+   ============================================================ */
+
+const AMPLITUDE = 16;       // px of drift in the cloud
+const TAIL = 36;            // ms of path drawn behind each star
+const LIFT_WAVE = 180;      // ms from the switch to the far corner
+const GATHER = 560;         // ms of the quickest flight onto the new text
+const GATHER_WAVE = 240;    // later to the right, like writing
+const REVEAL = 600;         // after the gathering starts: the real text fades in
+const FADE_AT = 780;
+const FADE_LENGTH = 420;
+const MAX_PUSH = 200;       // px: cap on the momentum carried into the gathering
+
+const VERTEX_SHADER = `#version 300 es
+layout(location = 0) in vec2 a_corner;
+layout(location = 1) in vec4 a_ends;   // head, tail (CSS px)
+layout(location = 2) in vec4 a_state;  // alpha, cloud, colour progress, glint
+layout(location = 3) in vec4 a_from;   // colour before, seed
+layout(location = 4) in vec4 a_to;     // colour after, kind (0 dust, 1 star, 2 bright star)
+uniform vec2 u_view;
+uniform float u_shift, u_dpr, u_size, u_time, u_light, u_fade;
+out vec2 v_local;
+out vec2 v_head;
+out vec4 v_shape;
+out vec4 v_color;
+void main() {
+  float seed = a_from.w;
+  float star = step(0.5, a_to.w);
+  float bright = step(1.5, a_to.w);
+  float cloud = a_state.y;
+  float glint = a_state.w;
+  // As fine as the text on the glyph; in the cloud mostly dust and a few brighter stars.
+  float dust = 0.5 + 0.4 * fract(seed * 5.31);
+  float lit = 1.05 + 0.35 * fract(seed * 2.71) + 0.5 * bright;
+  float radius = mix(u_size * 0.55, mix(dust, lit, star), cloud) * (1.0 + 0.4 * glint);
+  // Below about a device pixel a star gets dimmer instead of smaller, so it does not flicker.
+  float least = 0.85 / u_dpr;
+  float dim = min(1.0, radius * radius / (least * least));
+  radius = max(radius, least);
+
+  vec2 head = a_ends.xy;
+  vec2 d = head - a_ends.zw;
+  float len = length(d);
+  vec2 axis = len > 0.001 ? d / len : vec2(1.0, 0.0);
+  float flare = bright * cloud * (1.0 - u_light) * clamp(1.0 - len / 5.0, 0.0, 1.0);
+  float reach = max(radius * 3.2, flare * radius * 9.0);
+  float halfLength = len * 0.5;
+  vec2 local = a_corner * vec2(halfLength + reach, reach);
+  vec2 pos = head - axis * halfLength + axis * local.x + vec2(-axis.y, axis.x) * local.y;
+  v_local = local;
+  v_head = pos - head;
+  v_shape = vec4(halfLength, radius, cloud, flare);
+
+  float pick = fract(seed * 7.13);
+  vec3 tint = u_light > 0.5
+    ? (pick < 0.5 ? vec3(0.03, 0.40, 0.46) : pick < 0.8 ? vec3(0.07, 0.10, 0.20) : vec3(0.36, 0.22, 0.70))
+    : (pick < 0.55 ? vec3(0.84, 0.95, 1.0) : pick < 0.82 ? vec3(0.42, 0.88, 0.92) : vec3(0.80, 0.70, 0.99));
+  vec3 color = mix(mix(a_from.rgb, a_to.rgb, a_state.z), tint, cloud * 0.55);
+  float twinkle = 1.0 - cloud * (0.22 + 0.38 * star) * (0.5 + 0.5 * sin(u_time * (0.0016 + seed * 0.003) + seed * 80.0));
+  float level = mix(1.0, mix(0.55, 0.92, star), cloud);
+  v_color = vec4(color, a_state.x * twinkle * level * dim * u_fade * (1.0 + 0.6 * glint));
+
+  pos.y -= u_shift;
+  vec2 clip = pos / u_view * 2.0 - 1.0;
+  gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+}`;
+
+const FRAGMENT_SHADER = `#version 300 es
+precision mediump float;
+in vec2 v_local;
+in vec2 v_head;
+in vec4 v_shape;
+in vec4 v_color;
+uniform highp float u_light;   // shared with the vertex shader, so the same precision
+out vec4 outColor;
+void main() {
+  float halfLength = v_shape.x;
+  float radius = v_shape.y;
+  float cloud = v_shape.z;
+  float flare = v_shape.w;
+  // A moving star draws a comet: round and bright at the head, narrow and fading towards the tail.
+  float toward = clamp((v_local.x + halfLength) / max(2.0 * halfLength, 0.001), 0.0, 1.0);
+  float width = radius * mix(0.45, 1.0, toward);
+  float dist = length(vec2(max(abs(v_local.x) - halfLength, 0.0) * width / radius, v_local.y)) / width;
+  float core = exp(-dist * dist * 1.8);
+  float glow = exp(-dist * 1.25) * 0.16 * cloud * (1.0 - 0.75 * u_light);
+  float streak = halfLength > 0.05 ? toward * toward * pow(radius / (radius + halfLength), 0.5) : 1.0;
+  float rays = 0.0;
+  if (flare > 0.0) {
+    vec2 q = abs(v_head) / radius;
+    rays = (exp(-q.y * 2.2 - q.x * 0.33) + exp(-q.x * 2.2 - q.y * 0.33)) * 0.55 * flare;
+  }
+  float a = clamp((core + glow) * streak + rays, 0.0, 1.0) * v_color.a;
+  vec3 rgb = mix(v_color.rgb, vec3(1.0), clamp(core * flare * 0.6 + rays * 0.5, 0.0, 1.0));
+  outColor = vec4(rgb * a, a);
+}`;
+
+let canvas = null;
+let gl = null;
+let uniforms = null;
+let stateBuffer = null;
+let paintBuffer = null;
+let view = { width: 1, height: 1, dpr: 1 };
+let morph = null;
+let shift = 0;
+let frames = new Float32Array(0);
+let queued = false;
+
+const schedule = typeof self.requestAnimationFrame === 'function'
+  ? callback => self.requestAnimationFrame(callback)
+  : callback => setTimeout(callback, 16);
+
+// The direction the stars lift off in, smooth across the page.
+const heading = (x, y) => 2.4 * Math.sin(x * 0.0062 + 1.3) * Math.cos(y * 0.0081 - 0.4) + Math.sin((x + y) * 0.0037);
+
+// The current at a place in the page: mostly shared with the neighbours, a little each star's own.
+const flow = new Float32Array(2);
+function current(x, y, t, seed) {
+  flow[0] = 0.75 * (Math.sin(y * 0.011 + t * 0.0034) + 0.5 * Math.sin((x - y) * 0.007 + t * 0.0025))
+    + 0.3 * Math.sin(t * 0.004 + seed * 40);
+  flow[1] = 0.75 * (Math.cos(x * 0.01 - t * 0.003) + 0.5 * Math.cos((x + y) * 0.006 - t * 0.0021))
+    + 0.3 * Math.cos(t * 0.0036 + seed * 57);
+}
+
+// Per star: start, speed and end of its curve, the arc to the side (bend, as a share of
+// the way), timing, alpha, drift amplitude and colour.
+function swarm(n, warp) {
+  const floats = () => new Float32Array(n);
+  return {
+    n, warp, x0: floats(), y0: floats(), mx: floats(), my: floats(), x1: floats(), y1: floats(), bend: floats(),
+    start: floats(), length: floats(), a0: floats(), a1: floats(), amp0: floats(), ampSlope: floats(), amp1: floats(),
+    ampMax: floats(), seed: floats(), fadeIn: new Uint8Array(n), land: new Uint8Array(n),
+    paint: new Float32Array(n * 8)   // colour before, seed, colour after, kind
+  };
+}
+
+/* Where star i is at time t, without the drift: x, y, drift amplitude, progress, alpha.
+   A cubic curve from the start (with the speed mx, my in px per flight) to rest at the
+   end. Before the start a star goes straight on with its speed, which also draws the
+   tail right after the gathering began. Lifting off, the curve is warped to leave
+   quickly, so the cloud stands when the gathering takes over; the current in the
+   cloud keeps it moving. */
+const place = new Float32Array(5);
+function locate(s, i, t) {
+  const u = (t - s.start[i]) / s.length[i];
+  let x, y, amp, e;
+  if (u <= 0) {
+    x = s.x0[i] + s.mx[i] * u;
+    y = s.y0[i] + s.my[i] * u;
+    amp = s.amp0[i] + s.ampSlope[i] * u;
+    e = 0;
+  } else {
+    let v = u < 1 ? u : 1;
+    if (s.warp) v = 1 - (1 - v) * (1 - v);
+    const v2 = v * v;
+    const v3 = v2 * v;
+    const h0 = 2 * v3 - 3 * v2 + 1;
+    const h1 = v3 - 2 * v2 + v;
+    const h2 = 3 * v2 - 2 * v3;
+    // The arc to the side grows with the way, so short and long flights curve alike.
+    const arc = s.bend[i] * 16 * v2 * (1 - v) * (1 - v);
+    x = h0 * s.x0[i] + h1 * s.mx[i] + h2 * s.x1[i] - (s.y1[i] - s.y0[i]) * arc;
+    y = h0 * s.y0[i] + h1 * s.my[i] + h2 * s.y1[i] + (s.x1[i] - s.x0[i]) * arc;
+    amp = h0 * s.amp0[i] + h1 * s.ampSlope[i] + h2 * s.amp1[i];
+    e = h2;
+  }
+  const p = u < 0 ? 0 : u > 1 ? 1 : u;
+  place[0] = x;
+  place[1] = y;
+  place[2] = amp > 0 ? amp : 0;
+  place[3] = e;
+  place[4] = s.a0[i] + (s.a1[i] - s.a0[i]) * (s.fadeIn[i] ? Math.min(1, p * 4) : e);
+}
+
+function randomKind() {
+  const r = Math.random();
+  return r < 0.02 ? 2 : r < 0.11 ? 1 : 0;
+}
+
+// Phase 1: every star leaves its glyph for a spot in the cloud, starting at the switch.
+function lift(stars, origin, light) {
+  const sparks = 64;
+  const s = swarm(stars.count + sparks, true);
+  const diagonal = Math.hypot(view.width, view.height);
+  for (let i = 0; i < stars.count; i++) {
+    const x = stars.x[i];
+    const y = stars.y[i];
+    const distance = Math.hypot(x - origin.x, y - origin.y) || 1;
+    const angle = heading(x, y) + (Math.random() - 0.5) * 0.9;
+    const radius = 12 + Math.random() ** 1.5 * 44;
+    s.x0[i] = x;
+    s.y0[i] = y;
+    s.x1[i] = x + Math.cos(angle) * radius + (x - origin.x) / distance * 18;
+    s.y1[i] = y + Math.sin(angle) * radius * 0.7 + (y - origin.y) / distance * 18 - 12;
+    s.start[i] = distance / diagonal * LIFT_WAVE + Math.random() * 70;
+    s.length[i] = 600 + Math.random() * 280;
+    s.bend[i] = (Math.random() - 0.5) * 0.6;
+    s.a0[i] = s.a1[i] = stars.alpha[i];
+    s.seed[i] = Math.random();
+    const kind = randomKind();
+    // Brighter stars drift further, as if nearer.
+    s.amp1[i] = s.ampMax[i] = AMPLITUDE * (0.4 + Math.random() * 0.6) * (kind === 2 ? 1.4 : kind === 1 ? 1.15 : 1);
+    for (let c = 0; c < 3; c++) s.paint[i * 8 + c] = s.paint[i * 8 + 4 + c] = stars.color[i * 3 + c];
+    s.paint[i * 8 + 3] = s.seed[i];
+    s.paint[i * 8 + 7] = kind;
+  }
+  // A few bright sparks fly off the switch and go out.
+  const accent = light ? [0.04, 0.45, 0.5] : [0.42, 0.88, 0.92];
+  for (let i = stars.count; i < s.n; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const radius = 26 + Math.random() * 64;
+    s.x0[i] = origin.x + (Math.random() - 0.5) * origin.width * 0.6;
+    s.y0[i] = origin.y + (Math.random() - 0.5) * origin.height * 0.5;
+    s.x1[i] = s.x0[i] + Math.cos(angle) * radius;
+    s.y1[i] = s.y0[i] + Math.sin(angle) * radius * 0.8;
+    s.start[i] = Math.random() * 70;
+    s.length[i] = 520 + Math.random() * 360;
+    s.bend[i] = (Math.random() - 0.5) * 0.8;
+    s.a0[i] = 1;
+    s.amp1[i] = s.ampMax[i] = AMPLITUDE * 0.35;
+    s.seed[i] = Math.random();
+    const color = Math.random() < 0.4 ? (light ? [0.06, 0.09, 0.16] : [1, 1, 1]) : accent;
+    s.paint.set([...color, s.seed[i], ...color, Math.random() < 0.5 ? 2 : 1], i * 8);
+  }
+  return s;
+}
+
+/* Phase 2: each star sets off from where it is, at the speed it has, for a glyph of the
+   new text. Planned in slices of a few milliseconds between frames (see work), so the
+   cloud keeps moving meanwhile. `yield` hands back to the frames when a slice is used up. */
+function* gathering(next, offset) {
+  const prev = morph.swarm;
+  const old = morph.old;
+  const due = () => performance.now() > morph.deadline;
+  /* Where every star of the cloud is headed, in the new scroll position: its place a
+     moment ahead at its present speed. Matched by that, stars flow on into the glyphs in
+     front of them instead of turning back. */
+  const LEAD = 160;
+  const t = performance.now() - morph.t0;
+  const px = new Float32Array(old.count);
+  const py = new Float32Array(old.count);
+  for (let i = 0; i < old.count; i++) {
+    locate(prev, i, t + 0.5);
+    const x = place[0];
+    const y = place[1];
+    locate(prev, i, t - 0.5);
+    px[i] = (x + place[0]) / 2 + (x - place[0]) * LEAD;
+    py[i] = (y + place[1]) / 2 + (y - place[1]) * LEAD - offset;
+    if ((i & 511) === 511 && due()) yield;
+  }
+
+  // A star from the cloud at about the same height, when there is none close by.
+  let byHeight = null;
+  const nearby = y => {
+    byHeight ||= Array.from({ length: old.count }, (_, i) => i).sort((a, b) => py[a] - py[b]);
+    if (!byHeight.length) return -1;
+    let low = 0;
+    let high = byHeight.length - 1;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (py[byHeight[middle]] < y) low = middle + 1;
+      else high = middle;
+    }
+    return byHeight[Math.min(byHeight.length - 1, Math.max(0, low + Math.round((Math.random() - 0.5) * 40)))];
+  };
+
+  /* Each glyph of the new text takes the nearest free star of the cloud, so the stars
+     travel short ways and neighbours stay neighbours. Where the new text needs more,
+     a star close by divides; stars left over go out. The cloud is sorted into a grid
+     of cells first, and the glyphs come in random order, so no side takes all. */
+  const CELL = 20;
+  const columns = Math.ceil(view.width / CELL) + 2;
+  const rows = Math.ceil(view.height / CELL) + 2;
+  const column = x => Math.min(columns - 1, Math.max(0, Math.floor(x / CELL) + 1));
+  const row = y => Math.min(rows - 1, Math.max(0, Math.floor(y / CELL) + 1));
+  const first = new Int32Array(columns * rows + 1);
+  const cells = new Int32Array(old.count);
+  for (let i = 0; i < old.count; i++) {
+    cells[i] = row(py[i]) * columns + column(px[i]);
+    first[cells[i] + 1]++;
+  }
+  for (let c = 0; c < columns * rows; c++) first[c + 1] += first[c];
+  // Free stars stand at the front of their cell; a star that is taken moves behind them.
+  const members = new Int32Array(old.count);
+  const slot = new Int32Array(old.count);
+  const fill = first.slice();
+  for (let i = 0; i < old.count; i++) {
+    slot[i] = fill[cells[i]]++;
+    members[slot[i]] = i;
+  }
+  const freeEnd = first.slice(1);
+  const take = i => {
+    const c = cells[i];
+    const last = --freeEnd[c];
+    const other = members[last];
+    members[slot[i]] = other;
+    slot[other] = slot[i];
+    members[last] = i;
+    slot[i] = last;
+  };
+  // The closest free star in the cells around (x, y), searching ring by ring up to `rings`.
+  const closest = (tx, ty, rings) => {
+    const cx = column(tx);
+    const cy = row(ty);
+    let best = -1;
+    let bestDistance = Infinity;
+    for (let ring = 0; ring <= rings && best < 0; ring++) {
+      for (let y = Math.max(0, cy - ring); y <= Math.min(rows - 1, cy + ring); y++) {
+        const step = y === cy - ring || y === cy + ring ? 1 : 2 * ring;
+        for (let x = cx - ring; x <= cx + ring; x += step) {
+          if (x < 0 || x >= columns) continue;
+          const c = y * columns + x;
+          for (let k = first[c]; k < freeEnd[c]; k++) {
+            const i = members[k];
+            const dx = px[i] - tx;
+            const dy = py[i] - ty;
+            const d = dx * dx + dy * dy;
+            if (d < bestDistance) {
+              best = i;
+              bestDistance = d;
+            }
+          }
+        }
+      }
+    }
+    return best;
+  };
+  /* For a glyph with no free star close by: one of the stars around it, picked at random
+     (reservoir sampling over the nearest ring that has any), so the stars that divide
+     do not all start from one point. */
+  const around = (tx, ty) => {
+    const cx = column(tx);
+    const cy = row(ty);
+    for (let ring = 0; ring <= 6; ring++) {
+      let seen = 0;
+      let pick = -1;
+      for (let y = Math.max(0, cy - ring); y <= Math.min(rows - 1, cy + ring); y++) {
+        const step = y === cy - ring || y === cy + ring ? 1 : 2 * ring;
+        for (let x = cx - ring; x <= cx + ring; x += step) {
+          if (x < 0 || x >= columns) continue;
+          const c = y * columns + x;
+          for (let k = first[c]; k < first[c + 1]; k++) if (Math.random() * ++seen < 1) pick = members[k];
+        }
+      }
+      if (pick >= 0) return pick;
+    }
+    return nearby(ty);
+  };
+  const order = new Int32Array(next.count);
+  for (let i = 0; i < next.count; i++) {
+    const j = Math.floor(Math.random() * (i + 1));
+    order[i] = order[j];
+    order[j] = i;
+  }
+  yield;
+  const plan = new Int32Array((next.count + prev.n) * 3);   // source star, target glyph, mode (0 move, 1 appear, 2 vanish)
+  let planned = 0;
+  const add = (source, target, mode) => {
+    plan[planned++] = source;
+    plan[planned++] = target;
+    plan[planned++] = mode;
+  };
+  for (let n = 0; n < next.count; n++) {
+    const target = order[n];
+    const tx = next.x[target];
+    const ty = next.y[target];
+    const free = closest(tx, ty, 5);
+    if (free >= 0) {
+      take(free);
+      add(free, target, 0);
+    } else {
+      add(around(tx, ty), target, 1);
+    }
+    if ((n & 127) === 127 && due()) yield;
+  }
+  for (let i = 0; i < old.count; i++) if (freeEnd[cells[i]] > slot[i]) add(i, -1, 2);
+  for (let i = old.count; i < prev.n; i++) add(i, -1, 2);
+  yield;
+
+  /* The new curves begin a little ahead. The curves of the cloud are known, so each star
+     sets off from exactly where it will be then, at the speed it will have. */
+  const start = performance.now() - morph.t0 + 40;
+  const s = swarm(planned / 3, false);
+  for (let j = 0; j < s.n; j++) {
+    const source = plan[j * 3];
+    const target = plan[j * 3 + 1];
+    const mode = plan[j * 3 + 2];
+    const known = source >= 0;
+    let x = 0, y = 0, vx = 0, vy = 0, amp = AMPLITUDE * 0.5, ampRate = 0, alpha = 0;
+    if (known) {
+      locate(prev, source, start + 0.5);
+      const xa = place[0], ya = place[1], aa = place[2];
+      locate(prev, source, start - 0.5);
+      x = (xa + place[0]) / 2;
+      y = (ya + place[1]) / 2 - offset;
+      if (mode === 1) {
+        // A star that divides begins invisible, a little apart from the one it comes from.
+        x += (Math.random() - 0.5) * 18;
+        y += (Math.random() - 0.5) * 18;
+      }
+      vx = xa - place[0];
+      vy = ya - place[1];
+      amp = (aa + place[2]) / 2;
+      ampRate = aa - place[2];
+      alpha = place[4];
+    } else {
+      x = next.x[target] + (Math.random() - 0.5) * 40;
+      y = next.y[target] + (Math.random() - 0.5) * 40;
+    }
+    const length = target >= 0
+      ? GATHER + next.x[target] / view.width * GATHER_WAVE + next.y[target] / view.height * 60 + Math.random() * 140
+      : 420 + Math.random() * 320;
+    let mx = vx * length;
+    let my = vy * length;
+    const push = Math.hypot(mx, my);
+    if (push > MAX_PUSH) {
+      mx *= MAX_PUSH / push;
+      my *= MAX_PUSH / push;
+    }
+    s.x0[j] = x;
+    s.y0[j] = y;
+    s.mx[j] = mx;
+    s.my[j] = my;
+    s.start[j] = start;
+    s.length[j] = length;
+    s.amp0[j] = amp;
+    s.ampSlope[j] = ampRate * length;
+    s.ampMax[j] = known ? prev.ampMax[source] : AMPLITUDE;
+    s.seed[j] = known ? prev.seed[source] : Math.random();
+    if (target >= 0) {
+      s.x1[j] = next.x[target];
+      s.y1[j] = next.y[target];
+      // Neighbours curve the same way, so the stars come in like ribbons.
+      s.bend[j] = 0.35 * Math.sin(x * 0.009 + y * 0.012 + 0.7) * (0.6 + 0.4 * Math.random());
+      s.land[j] = 1;
+    } else {
+      // Carries on a little, rises and goes out.
+      s.x1[j] = x + mx * 0.5 + (Math.random() - 0.5) * 16;
+      s.y1[j] = y + my * 0.5 - 10 - Math.random() * 16;
+      s.amp1[j] = amp;
+    }
+    s.a0[j] = mode === 1 || !known ? 0 : alpha;
+    s.a1[j] = mode === 2 || target < 0 ? 0 : next.alpha[target];
+    s.fadeIn[j] = s.a1[j] > s.a0[j] ? 1 : 0;
+    // Colour: from the star's colour so far to the colour of its new glyph.
+    for (let c = 0; c < 3; c++) {
+      const before = known ? prev.paint[source * 8 + 4 + c] : next.color[target * 3 + c];
+      s.paint[j * 8 + c] = before;
+      s.paint[j * 8 + 4 + c] = target >= 0 ? next.color[target * 3 + c] : before;
+    }
+    s.paint[j * 8 + 3] = s.seed[j];
+    s.paint[j * 8 + 7] = known ? prev.paint[source * 8 + 7] : randomKind();
+    if ((j & 511) === 511 && due()) yield;
+  }
+  morph.next = { swarm: s, start, offset, size: next.count ? next.size : morph.size };
+}
+
+// One slice of planning, then the frames go on; the next slice follows right after.
+function work() {
+  if (!morph?.planning) return;
+  morph.deadline = performance.now() + 4;
+  if (morph.planning.next().done) morph.planning = null;
+  else setTimeout(work, 0);
+}
+
+// The cloud hands over to the gathering stars once their curves begin.
+function handOver(t) {
+  const next = morph.next;
+  if (!next || t < next.start) return;
+  morph.next = null;
+  morph.swarm = next.swarm;
+  morph.field += next.offset;   // the current stays put in the page while the coordinates move
+  morph.carry = 0;
+  morph.size = next.size;
+  morph.revealAt = next.start + REVEAL;
+  morph.fadeAt = next.start + FADE_AT;
+  upload(next.swarm);
+}
+
+function upload(s) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, paintBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, s.paint, gl.STATIC_DRAW);
+}
+
+function frame() {
+  queued = false;
+  if (!morph) {
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    return;
+  }
+  const t = performance.now() - morph.t0;
+  handOver(t);
+  const s = morph.swarm;
+  if (frames.length < s.n * 8) frames = new Float32Array(s.n * 8);
+  for (let i = 0, o = 0; i < s.n; i++, o += 8) {
+    const seed = s.seed[i];
+    const back = t - TAIL;
+    locate(s, i, back);
+    current(place[0], place[1] + morph.field, back, seed);
+    frames[o + 2] = place[0] + place[2] * flow[0];
+    frames[o + 3] = place[1] + place[2] * flow[1];
+    locate(s, i, t);
+    current(place[0], place[1] + morph.field, t, seed);
+    frames[o] = place[0] + place[2] * flow[0];
+    frames[o + 1] = place[1] + place[2] * flow[1];
+    frames[o + 4] = place[4];
+    frames[o + 5] = Math.min(1, place[2] / s.ampMax[i]);
+    frames[o + 6] = place[3];
+    frames[o + 7] = s.land[i] ? Math.exp(-(((t - s.start[i] - s.length[i]) / 120) ** 2)) : 0;
+  }
+  if (t >= morph.revealAt) {
+    morph.revealAt = Infinity;
+    postMessage({ type: 'reveal' });
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, stateBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, frames.subarray(0, s.n * 8), gl.DYNAMIC_DRAW);
+  gl.uniform1f(uniforms.u_shift, shift + morph.carry);
+  gl.uniform1f(uniforms.u_time, t);
+  gl.uniform1f(uniforms.u_size, morph.size);
+  gl.uniform1f(uniforms.u_fade, 1 - Math.min(1, Math.max(0, (t - morph.fadeAt) / FADE_LENGTH)));
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, s.n);
+  if (t > morph.fadeAt + FADE_LENGTH) {
+    morph = null;
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    postMessage({ type: 'done' });
+    return;
+  }
+  request();
+}
+
+function request() {
+  if (queued) return;
+  queued = true;
+  schedule(frame);
+}
+
+function fit({ width, height, dpr }) {
+  view = { width, height, dpr };
+  const w = Math.round(width * dpr);
+  const h = Math.round(height * dpr);
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  gl.viewport(0, 0, w, h);
+  gl.uniform2f(uniforms.u_view, width, height);
+  gl.uniform1f(uniforms.u_dpr, dpr);
+}
+
+function compile() {
+  const shader = (type, source) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, source);
+    gl.compileShader(s);
+    return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+  };
+  const vertex = shader(gl.VERTEX_SHADER, VERTEX_SHADER);
+  const fragment = shader(gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
+  if (!vertex || !fragment) return null;
+  const program = gl.createProgram();
+  gl.attachShader(program, vertex);
+  gl.attachShader(program, fragment);
+  gl.linkProgram(program);
+  return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
+}
+
+function init(data) {
+  canvas = data.canvas;
+  gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true });
+  const program = gl && compile();
+  if (!program) {
+    gl = null;
+    postMessage({ type: 'failed' });
+    return;
+  }
+  canvas.addEventListener?.('webglcontextlost', event => {
+    event.preventDefault();
+    morph = null;
+    postMessage({ type: 'failed' });
+  });
+  gl.useProgram(program);
+  gl.enable(gl.BLEND);
+  gl.clearColor(0, 0, 0, 0);
+  gl.bindVertexArray(gl.createVertexArray());
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  stateBuffer = gl.createBuffer();
+  paintBuffer = gl.createBuffer();
+  for (const [buffer, first] of [[stateBuffer, 1], [paintBuffer, 3]]) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    for (let k = 0; k < 2; k++) {
+      gl.enableVertexAttribArray(first + k);
+      gl.vertexAttribPointer(first + k, 4, gl.FLOAT, false, 32, k * 16);
+      gl.vertexAttribDivisor(first + k, 1);
+    }
+  }
+  uniforms = Object.fromEntries(['u_view', 'u_shift', 'u_dpr', 'u_size', 'u_time', 'u_light', 'u_fade']
+    .map(name => [name, gl.getUniformLocation(program, name)]));
+  fit(data);
+  // One invisible draw now, so drivers that build the pipeline on first use (Safari) do it ahead.
+  gl.bindBuffer(gl.ARRAY_BUFFER, stateBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(8), gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, paintBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(8), gl.STATIC_DRAW);
+  gl.uniform1f(uniforms.u_fade, 0);
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  postMessage({ type: 'ready' });
+}
+
+const handlers = {
+  init,
+  start({ stars, origin, light, width, height, dpr }) {
+    fit({ width, height, dpr });
+    // Light stars on the dark theme add up to a glow; on the light theme they cover.
+    if (light) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    else gl.blendFunc(gl.ONE, gl.ONE);
+    gl.uniform1f(uniforms.u_light, light ? 1 : 0);
+    shift = 0;
+    morph = {
+      t0: performance.now(), old: stars, size: stars.size, field: 0, carry: 0,
+      planning: null, deadline: 0, next: null, revealAt: Infinity, fadeAt: Infinity
+    };
+    morph.swarm = lift(stars, origin, light);
+    upload(morph.swarm);
+    request();
+  },
+  // How far the page scrolled under the stars since they were placed (or since the new text came).
+  scroll({ offset }) {
+    shift = offset;
+  },
+  // The new text. Until the hand-over the cloud is still drawn where the old page was.
+  form({ stars, offset }) {
+    if (!morph || morph.planning || morph.next) return;
+    morph.carry = offset;
+    shift = 0;
+    morph.planning = gathering(stars, offset);
+    work();
+  },
+  stop() {
+    morph = null;
+    request();
+  }
+};
+
+self.onmessage = ({ data }) => {
+  if (!gl && data.type !== 'init') return;
+  handlers[data.type]?.(data);
+};
+
+</script>
 <script>'use strict';
 const $=id=>document.getElementById(id);
 const root=document.documentElement;
@@ -880,6 +1547,350 @@ function translate(scope,index) {
 const NOT_DRAWN='script,style,noscript,template,textarea,select,svg,canvas,.language-switch';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const LAYOUT_TIME=560,LAYOUT_EASING='cubic-bezier(.45, 0, .2, 1)';
+const FORM_AFTER = 380;      // earliest start of the new text
+
+  function captureText(width, height, budget) {
+    const ink = document.createElement('canvas');
+    ink.width = width;
+    ink.height = height;
+    const ctx = ink.getContext('2d', { willReadFrequently: true });
+    const measure = document.createElement('canvas').getContext('2d');
+    const range = document.createRange();
+    const styles = new Map();
+    const opacities = new Map();
+    const metrics = new Map();
+    const gradients = [];
+    const pieces = [];
+
+    const opacityOf = element => {
+      if (!element || element === root) return 1;
+      if (!opacities.has(element)) {
+        opacities.set(element, Number(getComputedStyle(element).opacity) * opacityOf(element.parentElement));
+      }
+      return opacities.get(element);
+    };
+    const metricsOf = font => {
+      if (!metrics.has(font)) {
+        measure.font = font;
+        const m = measure.measureText('Hg');
+        const ascent = m.fontBoundingBoxAscent ?? m.actualBoundingBoxAscent * 1.25;
+        metrics.set(font, { ascent, height: ascent + (m.fontBoundingBoxDescent ?? m.actualBoundingBoxDescent * 1.6) });
+      }
+      return metrics.get(font);
+    };
+    // The first rendered character tells the size: scaled text (transforms) is drawn as rendered.
+    const fitFont = (style, rendered) => {
+      const fontAt = size => `${style.face} ${size.toFixed(2)}px ${style.family}`;
+      let font = fontAt(style.size);
+      const scale = rendered / metricsOf(font).height;
+      if (scale > 0.25 && Math.abs(scale - 1) > 0.08) {
+        font = fontAt(style.size * scale);
+        style.spacing = (parseFloat(style.spacing) * scale).toFixed(3) + 'px';
+      }
+      style.font = font;
+      style.ascent = metricsOf(font).ascent;
+    };
+    const styleOf = element => {
+      if (styles.has(element)) return styles.get(element);
+      const cs = getComputedStyle(element);
+      const opacity = opacityOf(element);
+      let style = null;
+      if (cs.visibility === 'visible' && opacity > 0.05) {
+        const gradient = cs.backgroundClip === 'text' || cs.webkitBackgroundClip === 'text' ? cs.backgroundImage : '';
+        style = {
+          opacity, gradient, color: cs.color, transform: cs.textTransform,
+          spacing: cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing,
+          face: `${cs.fontStyle} ${cs.fontWeight}`, size: parseFloat(cs.fontSize), family: cs.fontFamily, font: ''
+        };
+        if (gradient) gradients.push(element);
+      }
+      styles.set(element, style);
+      return style;
+    };
+    const fillOf = (element, style) => {
+      const colors = style.gradient.match(/rgba?\([^)]*\)/g);
+      if (!colors) return style.color;
+      const box = element.getBoundingClientRect();
+      const fill = ctx.createLinearGradient(box.left, 0, box.right, 0);
+      colors.forEach((color, i) => fill.addColorStop(colors.length > 1 ? i / (colors.length - 1) : 0, color));
+      return fill;
+    };
+    // A line under the sticky header or the open menu is not drawn. Only fixed and
+    // sticky layers count: cards lay transparent inputs over their own text.
+    const positions = new Map();
+    const layerOf = element => {
+      for (let el = element; el && el !== document.body; el = el.parentElement) {
+        if (!positions.has(el)) positions.set(el, getComputedStyle(el).position);
+        if (positions.get(el) === 'fixed' || positions.get(el) === 'sticky') return el;
+      }
+      return null;
+    };
+    const covered = (box, element) => {
+      const hit = document.elementFromPoint(
+        Math.min(Math.max(box.left + box.width / 2, 1), width - 1),
+        Math.min(Math.max(box.top + box.height / 2, 1), height - 1));
+      if (!hit || element.contains(hit) || hit.contains(element)) return false;
+      const layer = layerOf(hit);
+      return Boolean(layer) && !layer.contains(element);
+    };
+    const cased = (char, transform, previous) => transform === 'uppercase' ? char.toUpperCase()
+      : transform === 'lowercase' ? char.toLowerCase()
+      : transform === 'capitalize' && (!previous || /[\s(„"'-]/.test(previous)) ? char.toUpperCase() : char;
+
+    // Sections far outside the view are skipped as a whole.
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+      acceptNode: node => {
+        if (node.nodeType === Node.TEXT_NODE) return /\S/.test(node.data) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+        if (node.matches(NOT_DRAWN)) return NodeFilter.FILTER_REJECT;
+        if (node.matches('section, footer')) {
+          const box = node.getBoundingClientRect();
+          if (box.bottom < -64 || box.top > height + 64) return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_SKIP;
+      }
+    });
+    let drawnFont = '';
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const element = node.parentElement;
+      range.selectNodeContents(node);
+      let lines = [...range.getClientRects()].filter(box => box.width > 0.5 && box.height > 0.5
+        && box.bottom > 0 && box.top < height && box.right > 0 && box.left < width);
+      const style = lines.length ? styleOf(element) : null;
+      if (!style) continue;
+      lines = lines.filter(box => !covered(box, element));
+      if (!lines.length) continue;
+      ctx.fillStyle = style.gradient ? fillOf(element, style) : style.color;
+      // Drawn word by word from the position of each word's first character, so
+      // justified lines and line breaks inside the text node come out as rendered.
+      const text = node.data;
+      let word = '';
+      let wordLine = null;
+      let wordX = 0;
+      let wordY = 0;
+      const flush = () => {
+        if (!word) return;
+        if (drawnFont !== style.font) {
+          ctx.font = drawnFont = style.font;
+          ctx.letterSpacing = style.spacing;
+        }
+        ctx.fillText(word, wordX, Math.round(wordY + style.ascent));
+        word = '';
+      };
+      for (let i = 0; i < text.length;) {
+        const code = text.codePointAt(i);
+        const size = code > 0xffff ? 2 : 1;
+        const char = String.fromCodePoint(code);
+        let line = null;
+        if (/\S/.test(char)) {
+          range.setStart(node, i);
+          range.setEnd(node, i + size);
+          const box = range.getBoundingClientRect();
+          const x = box.left + box.width / 2;
+          const y = box.top + box.height / 2;
+          line = box.width > 0 ? lines.find(l => x >= l.left - 1 && x <= l.right + 1 && y >= l.top - 1 && y <= l.bottom + 1) : null;
+          if (line && line !== wordLine) {
+            flush();
+            if (!style.font) fitFont(style, box.height);
+            wordLine = line;
+            wordX = box.left;
+            wordY = box.top;
+          }
+          if (line) word += cased(char, style.transform, text[i - 1]);
+        }
+        if (!line) {
+          flush();
+          wordLine = null;
+        }
+        i += size;
+      }
+      flush();
+      pieces.push({ element, lines, opacity: style.opacity });
+    }
+
+    const xs = [], ys = [], alphas = [], colors = [];
+    let size = 1.6;
+    if (pieces.length) {
+      const image = ctx.getImageData(0, 0, width, height).data;
+      const spans = pieces.map(piece => piece.lines.map(line => [
+        Math.max(0, Math.floor(line.left)), Math.min(width, Math.ceil(line.right)),
+        Math.max(0, Math.floor(line.top)), Math.min(height, Math.ceil(line.bottom))]));
+      let inked = 0;
+      for (const lines of spans) {
+        for (const [left, right, top, bottom] of lines) {
+          for (let y = top; y < bottom; y++) {
+            for (let x = left, o = (y * width + left) * 4 + 3; x < right; x++, o += 4) if (image[o] > 90) inked++;
+          }
+        }
+      }
+      const keep = Math.min(1, budget / Math.max(1, inked));
+      size = Math.min(2.6, Math.max(1.25, 0.95 / Math.sqrt(keep)));
+      pieces.forEach((piece, p) => {
+        for (const [left, right, top, bottom] of spans[p]) {
+          for (let y = top; y < bottom; y++) {
+            for (let x = left, o = (y * width + left) * 4; x < right; x++, o += 4) {
+              if (image[o + 3] <= 90 || Math.random() >= keep) continue;
+              xs.push(x + Math.random());
+              ys.push(y + Math.random());
+              alphas.push(image[o + 3] / 255 * piece.opacity);
+              colors.push(image[o] / 255, image[o + 1] / 255, image[o + 2] / 255);
+            }
+          }
+        }
+      });
+    }
+    return {
+      count: xs.length, x: Float32Array.from(xs), y: Float32Array.from(ys),
+      alpha: Float32Array.from(alphas), color: Float32Array.from(colors), size, gradients
+    };
+  }
+
+  // Only the numbers go to the worker, and their buffers move along without a copy.
+  function pack({ count, x, y, alpha, color, size }) {
+    return [{ count, x, y, alpha, color, size }, [x, y, alpha, color].map(list => list.buffer)];
+  }
+
+  const viewport = () => ({ width: root.clientWidth, height: window.innerHeight, dpr: Math.min(2, window.devicePixelRatio || 1) });
+
+  /* The worker and its canvas are set up once, ahead of the first switch (when
+     the pointer or the focus reaches the switch). Without OffscreenCanvas or
+     WebGL 2 in workers the text fades out and in instead. */
+  let stars = null;
+  function getStars() {
+    if (stars) return stars;
+    stars = { failed: true, handler: null };
+    if (!window.Worker || !('transferControlToOffscreen' in HTMLCanvasElement.prototype)) return stars;
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.className = 'language-stars';
+      canvas.setAttribute('aria-hidden', 'true');
+      const offscreen = canvas.transferControlToOffscreen();
+      const worker = new Worker(URL.createObjectURL(new Blob([$('stars-src').textContent],{type:'text/javascript'})));
+      const fail = () => {
+        stars.failed = true;
+        stars.handler?.({ type: 'failed' });
+      };
+      worker.onmessage = ({ data }) => (data.type === 'failed' ? fail() : stars.handler?.(data));
+      worker.onerror = fail;
+      worker.postMessage({ type: 'init', canvas: offscreen, ...viewport() }, [offscreen]);
+      Object.assign(stars, { failed: false, canvas, worker });
+    } catch (error) {
+      console.error(error);
+    }
+    return stars;
+  }
+
+  function createStarMorph(origin) {
+    const engine = getStars();
+    if (engine.failed) return null;
+    const { canvas, worker } = engine;
+    const { width, height, dpr } = viewport();
+    const cores = navigator.hardwareConcurrency || 4;
+    const budget = Math.round(Math.min(16000, width * height / 64) * (cores <= 4 ? 0.6 : 1));
+    const old = captureText(width, height, budget);
+    const button = origin.getBoundingClientRect();
+    const [first, transfer] = pack(old);
+    worker.postMessage({
+      type: 'start', stars: first, width, height, dpr, light: root.dataset.theme === 'light',
+      origin: { x: button.left + button.width / 2, y: button.top + button.height / 2, width: button.width, height: button.height }
+    }, transfer);
+    for (const element of old.gradients) element.setAttribute('data-language-gradient', '');
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+    // On the html element, outside the zoom that large screens put on body.
+    root.append(canvas);
+    root.dataset.languageMorph = 'out';
+
+    let refScroll = window.scrollY;
+    let running = true;
+    let formed = false;
+    let lost = false;
+    let finished;
+    const done = new Promise(resolve => { finished = resolve; });
+    const scrolled = () => worker.postMessage({ type: 'scroll', offset: window.scrollY - refScroll });
+    // Should the worker fail, the text still fades back in.
+    const fadeIn = () => {
+      root.dataset.languageMorph = 'in';
+      wait(460).then(cleanup);
+    };
+    function cleanup() {
+      if (!running) return;
+      running = false;
+      engine.handler = null;
+      canvas.remove();
+      delete root.dataset.languageMorph;
+      for (const element of document.querySelectorAll('[data-language-gradient]')) element.removeAttribute('data-language-gradient');
+      window.removeEventListener('scroll', scrolled);
+      window.removeEventListener('resize', reflowed);
+      finished();
+    }
+    // A new width moves all text (rotating the phone); the address bar coming and going does not.
+    const reflowed = () => {
+      if (root.clientWidth === width) return;
+      worker.postMessage({ type: 'stop' });
+      cleanup();
+    };
+    engine.handler = data => {
+      if (data.type === 'reveal') root.dataset.languageMorph = 'in';
+      else if (data.type === 'done') cleanup();
+      else if (data.type === 'failed') {
+        canvas.remove();
+        lost = true;
+        if (formed) fadeIn();
+      }
+    };
+    window.addEventListener('scroll', scrolled, { passive: true });
+    window.addEventListener('resize', reflowed);
+
+    return {
+      dissolved: wait(FORM_AFTER),
+      // The page was scrolled to keep the reading position: the stars stay where they are on screen.
+      follow(delta) {
+        refScroll += delta;
+        scrolled();
+      },
+      // The stars gather on the new text, each from where it is and at the speed it has.
+      form() {
+        if (!running) return done;
+        formed = true;
+        if (lost) {
+          fadeIn();
+          return done;
+        }
+        const offset = window.scrollY - refScroll;
+        refScroll = window.scrollY;
+        const next = captureText(width, height, budget);
+        for (const element of next.gradients) element.setAttribute('data-language-gradient', '');
+        const [stars, transfer] = pack(next);
+        worker.postMessage({ type: 'form', stars, offset }, transfer);
+        // Should the worker stop answering, the page does not stay hidden.
+        wait(4000).then(cleanup);
+        return done;
+      },
+      cancel() {
+        worker.postMessage({ type: 'stop' });
+        cleanup();
+      }
+    };
+  }
+
+  // Without the stars the text fades out, the layout moves, and the text fades in again.
+  function fadeMorph() {
+    root.dataset.languageMorph = 'out';
+    return {
+      dissolved: wait(400),
+      follow() {},
+      form() {
+        return wait(LAYOUT_TIME)
+          .then(() => {
+            root.dataset.languageMorph = 'in';
+            return wait(460);
+          })
+          .then(() => { delete root.dataset.languageMorph; });
+      },
+      cancel() { delete root.dataset.languageMorph; }
+    };
+  }
+
 let switching=false;
 function measureLayout(){
   const height=innerHeight,displays=new Map(),holders=new Set();
@@ -957,7 +1968,7 @@ function keepReading({focusArea,anchor,top}){
   if(focusArea)focusArea.scrollTop+=offset;
   else if(Math.abs(offset)>1)window.scrollBy({top:offset,behavior:'instant'});
 }
-async function selectLanguage(lang,remember){
+async function selectLanguage(lang,remember,origin){
   if(lang!=='de'&&lang!=='en')return;
   if(remember&&(root.lang===lang||switching))return;
   if(!remember){showLanguage(lang);return}
@@ -965,22 +1976,29 @@ async function selectLanguage(lang,remember){
   if(reduced.matches){const place=readingAnchor();showLanguage(lang);keepReading(place);return}
   switching=true;
   moveThumbs(lang);
-  root.dataset.languageMorph='out';
+  let morph=null;
+  try{morph=createStarMorph(origin||document.querySelector('.tools .language-switch'))}catch(error){console.error(error)}
+  morph||=fadeMorph();
   try{
-    await wait(400);
+    await morph.dissolved;
     const place=readingAnchor();
+    const scrolled=scrollY;
     const sizes=measureLayout();
     showLanguage(lang);
     keepReading(place);
-    root.dataset.languageMorph='in';
+    morph.follow(scrollY-scrolled);
+    const formed=morph.form();
     animateLayout(sizes);
-    await wait(LAYOUT_TIME);
+    await formed;
+  }catch(error){
+    morph.cancel();
+    console.error(error);
   }finally{
-    delete root.dataset.languageMorph;
     switching=false;
   }
 }
-for(const button of flags)button.onclick=()=>selectLanguage(button.getAttribute('data-lang'),true);
+for(const group of document.querySelectorAll('.language-switch'))for(const type of ['pointerenter','focusin','touchstart'])group.addEventListener(type,()=>{if(!reduced.matches)getStars()},{passive:true});
+for(const button of flags)button.onclick=()=>selectLanguage(button.getAttribute('data-lang'),true,button);
 let preferredLanguage='de';
 try{preferredLanguage=localStorage.getItem('br-portfolio-lang')==='en'?'en':'de'}catch{}
 selectLanguage(preferredLanguage,false);
