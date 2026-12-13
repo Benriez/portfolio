@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { openHome } from "./support/page";
+import { chooseLanguage, openHome } from "./support/page";
 
 /**
  * Accessibility gate: the full axe-core rule set (WCAG 2.2 including colour
@@ -27,7 +27,7 @@ test("axe: page in German, top and end", async ({ page }) => {
 
 test("axe: page in English", async ({ page }) => {
   await openHome(page);
-  await page.locator('header .language-choice[data-lang="en"]').click();
+  await chooseLanguage(page, "en");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await page.waitForTimeout(800);
   await expectNoViolations(page, "english");

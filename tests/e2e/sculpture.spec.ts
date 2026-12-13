@@ -58,11 +58,14 @@ test.describe("Glass knot", () => {
 
   test("turns when dragged and from the keyboard", async ({ page, isMobile }) => {
     test.skip(isMobile, "dragging is covered with a mouse on tablet and desktop");
+    // Reduced motion keeps the knot still, so only the drag and the keys can turn it.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await openHome(page);
-    await page.locator("#play").click();
-    await expect(page.locator("#play")).toHaveAttribute("data-paused", "true");
     await page.waitForTimeout(400);
-    const before = await canvasSignature(page);
+    // A screenshot shows what is composed on screen; reading a still WebGL canvas
+    // from script returns an empty buffer, so a pixel comparison is the reliable way.
+    const view = () => page.locator("#sculpture").screenshot({ animations: "allow" });
+    const before = await view();
     const box = await page.locator("#sculpture").boundingBox();
     if (!box) throw new Error("no sculpture box");
     const x = box.x + box.width / 2;
@@ -71,56 +74,28 @@ test.describe("Glass knot", () => {
     await page.mouse.down();
     await page.mouse.move(x + 120, y + 30, { steps: 8 });
     await page.mouse.up();
-    await expect
-      .poll(async () => (await canvasSignature(page)).hash, { timeout: 20_000 })
-      .not.toBe(before.hash);
+    await expect.poll(async () => (await view()).equals(before), { timeout: 20_000 }).toBe(false);
 
-    const afterDrag = await canvasSignature(page);
+    const afterDrag = await view();
     await page.locator("#sculpture").focus();
     await page.keyboard.press("ArrowLeft");
     await expect
-      .poll(async () => (await canvasSignature(page)).hash, { timeout: 20_000 })
-      .not.toBe(afterDrag.hash);
+      .poll(async () => (await view()).equals(afterDrag), { timeout: 20_000 })
+      .toBe(false);
   });
 
-  test("switches between glass, wireframe and chrome", async ({ page }) => {
+  test("has no material, playback or full-screen controls below the knot", async ({ page }) => {
     await openHome(page);
-    const materials = page.locator("[data-material]");
-    await expect(materials).toHaveCount(3);
-    for (const index of [1, 2, 0]) {
-      await materials.nth(index).click();
-      await expect(materials.nth(index)).toHaveAttribute("aria-pressed", "true");
-      expect(await page.locator('[data-material][aria-pressed="true"]').count()).toBe(1);
+    await expect(page.locator("#sculpture")).toBeVisible();
+    for (const selector of [
+      ".studio-tools",
+      "[data-material]",
+      "#play",
+      "#zoom",
+      "dialog#studio",
+    ]) {
+      await expect(page.locator(selector), selector).toHaveCount(0);
     }
-  });
-
-  test("pauses and resumes the animation", async ({ page }) => {
-    await openHome(page);
-    const play = page.locator("#play");
-    await expect(play).toHaveAttribute("aria-label", "Animation pausieren");
-    await play.click();
-    await expect(play).toHaveAttribute("aria-label", "Animation starten");
-    await play.click();
-    await expect(play).toHaveAttribute("aria-label", "Animation pausieren");
-  });
-
-  test("opens full screen and returns to the hero", async ({ page }) => {
-    await openHome(page);
-    const zoom = page.locator("#zoom");
-    const studio = page.locator("dialog#studio");
-    await zoom.click();
-    await expect(studio).toBeVisible();
-    await expect(studio.locator("#sculpture")).toBeVisible();
-    await expect(zoom).toHaveAttribute("aria-label", "Vollbild schließen");
-    await page.keyboard.press("Escape");
-    await expect(studio).toBeHidden();
-    await expect(page.locator(".art #stage #sculpture")).toBeVisible();
-    await expect(zoom).toBeFocused();
-
-    await zoom.click();
-    await expect(studio).toBeVisible();
-    await zoom.click();
-    await expect(studio).toBeHidden();
   });
 
   test("lets a finger scroll the page past the knot", async ({ page, isMobile }) => {

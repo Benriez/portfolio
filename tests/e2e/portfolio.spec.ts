@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import {
+  chooseLanguage,
   DIALOG_TITLES_DE,
   expectNoHorizontalOverflow,
   openHome,
@@ -33,7 +34,7 @@ test.describe("Portfolio", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "de");
     await expect(page).toHaveTitle(/Benjamin Riezler/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Benjamin");
-    await expect(page.locator('header .language-choice[data-lang="de"]')).toHaveAttribute(
+    await expect(page.locator('header .tools .language-choice[data-lang="de"]')).toHaveAttribute(
       "aria-pressed",
       "true",
     );
@@ -80,7 +81,7 @@ test.describe("Portfolio", () => {
 
   test("switches between German and English and remembers the choice", async ({ page }) => {
     await openHome(page);
-    await page.locator('header .language-choice[data-lang="en"]').click();
+    await chooseLanguage(page, "en");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator("#work h2")).toContainText("Selected projects");
     const titles = page.locator("#work .card h3 button.open");
@@ -92,7 +93,7 @@ test.describe("Portfolio", () => {
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
-    await page.locator('header .language-choice[data-lang="de"]').click();
+    await chooseLanguage(page, "de");
     await expect(page.locator("html")).toHaveAttribute("lang", "de");
     await expect(page.locator("#work h2")).toContainText("Ausgewählte Projekte");
   });

@@ -77,7 +77,5 @@ test.describe("Reduced motion", () => {
     await page.waitForTimeout(1_000);
     const later = await readStars(page);
     expect(later.map((star) => star.opacity)).toEqual(first.map((star) => star.opacity));
-    await expect(page.locator("#play")).toHaveAttribute("data-paused", "true");
-    await expect(page.locator("#play")).toHaveAttribute("aria-label", "Animation starten");
   });
 });
