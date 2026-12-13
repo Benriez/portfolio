@@ -22,16 +22,16 @@ button,a,summary{transition:color .22s,background-color .22s,border-color .22s,t
 .skip{position:fixed;top:-9.375rem;background:#fff;color:#111;z-index:20;padding:0.75rem}.skip:focus{top:0.75rem}
 .wrap{width:87%;margin-inline:auto}
 .ico{width:1.28em;height:1.28em;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-header{height:var(--bar);position:sticky;z-index:10;top:0;background:#070910ed;backdrop-filter:blur(1.25rem);border-bottom:1px solid #ffffff0f}
+
 .bar,.brand,nav,.utility,.pill,.actions,.role,.ribbon,.tech,.heading,.switch,.textlink,.loc,summary,.mail,footer,footer .up,.dialogbar,.dismiss,#next,.links a{display:flex;align-items:center}
-.bar{height:100%;justify-content:space-between;position:relative}
-.brand{font-size:1.25rem;letter-spacing:-.05em;font-weight:780;gap:0.75rem;line-height:1}.brand img{width:2.0625rem;height:auto}
-nav{gap:clamp(1.5625rem,3vw,3.0625rem);position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}nav a,.top-cta{font-size:0.875rem;font-weight:650}nav a{color:#bec4d0;padding-block:0.75rem}
-nav a:hover,nav a.active,.textlink:hover,.links a:hover,footer a:hover,.mail a:hover{color:var(--blue)}
-.utility{gap:clamp(1.0625rem,2.1vw,2.25rem)}.pill{display:inline-flex;justify-content:center;line-height:1.25;border-radius:6.1875rem;border:1px solid #ffffff40;min-height:2.75rem;gap:0.75rem;padding:0 1.25rem;font-weight:700}
+
+
+
+.textlink:hover,.links a:hover,footer a:hover,.mail a:hover{color:var(--blue)}
+.pill{display:inline-flex;justify-content:center;line-height:1.25;border-radius:6.1875rem;border:1px solid #ffffff40;min-height:2.75rem;gap:0.75rem;padding:0 1.25rem;font-weight:700}
 .pill:hover,.dismiss:hover,#copy:hover{background:#ffffff10;border-color:#ffffff75}
-.top-cta .ico{width:1rem;height:1rem}
-#menu{display:none}
+
+
 .hero{position:relative;overflow:hidden;overflow:clip;isolation:isolate;background:radial-gradient(ellipse at 75% 56%,#0d132a6b,transparent 58%)}
 .intro{display:grid;grid-template-columns:50% 50%;align-items:center;min-height:clamp(38.75rem,47.5vw,44.6875rem);padding-block:clamp(4.375rem,6.1vw,6.25rem)}
 .copy{position:relative;z-index:2;pointer-events:none}.copy>*{pointer-events:auto}
@@ -120,18 +120,25 @@ dialog::backdrop{background:#010309bd;backdrop-filter:blur(0.875rem)}
 
 @media screen{
 /* One active language, following the Riezler Digital controls */
-.language-switch{position:relative;isolation:isolate;display:flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:2.5rem;font-size:0.75rem;font-weight:720;letter-spacing:.04em}
-.language-switch::before{content:"";position:absolute;z-index:-1;inset:3px auto 3px 3px;width:calc((100% - 0.5rem)/2);border-radius:1.875rem;background:#60e4ea24;box-shadow:0 0 0 1px #60e4ea38,0 0.25rem 0.875rem -0.25rem #60e4ea65;transition:transform .48s cubic-bezier(.34,1.35,.52,1)}
-:root[lang=en] .language-switch::before{transform:translateX(calc(100% + 2px))}
-.language-choice{display:grid;place-items:center;min-width:2.5rem;height:2.25rem;border-radius:1.875rem;color:var(--soft)}
-.language-choice:hover,.language-choice[aria-pressed=true]{color:var(--blue)}
+.language-switch{position:relative;isolation:isolate;display:flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:40px;font-size:12px;font-weight:720;letter-spacing:.04em}
+.language-switch::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:calc((100% - 8px) / 2);border-radius:30px;background:color-mix(in srgb,#60e4ea 14%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,#60e4ea 22%,transparent),0 4px 14px -4px color-mix(in srgb,#60e4ea 45%,transparent);transition:translate .56s cubic-bezier(.34,1.4,.52,1)}
+:root[lang=en] .language-switch::before{translate:calc(100% + 2px) 0}
+.language-switch.is-moving::before{animation:languageThumb .56s cubic-bezier(.3,.7,.4,1)}
+@keyframes languageThumb{30%{scale:1.38 .84}62%{scale:.94 1.05}}
+.language-choice{display:grid;place-items:center;min-width:32px;height:32px;border-radius:30px;color:var(--soft);transition:color .25s,background .25s}
+.language-choice:hover,.language-choice[aria-pressed=true]{color:#60e4ea}
+@media(prefers-reduced-motion:reduce){.language-switch::before{transition:none}.language-switch.is-moving::before{animation:none}}
+
+
+
+
 html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overflow-wrap:break-word}
 .wrap{--gutter:max(1.375rem,6.65vw);width:calc(100% - max(var(--gutter),env(safe-area-inset-left)) - max(var(--gutter),env(safe-area-inset-right)))}
-.bar{gap:1rem}.utility{gap:clamp(0.9375rem,1.6vw,1.5rem)}
-header{height:calc(var(--bar) + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
+
+
 :root{scroll-padding-top:calc(var(--bar) + env(safe-area-inset-top))}
-.bar .mobile-contact{display:none}
+
 .actions .pill{white-space:nowrap;min-height:3.375rem}
 h1{font-size:clamp(4.875rem,8.85vw,8.125rem);letter-spacing:-.077em}
 .role{font-size:clamp(0.6875rem,.94vw,0.8125rem)}
@@ -203,8 +210,8 @@ dialog[open]{animation:arrive .24s ease-out}
 }
 @media(min-width:1400px){.hero .lead{font-size:1.25rem}}
 @media(max-width:1100px){
- .wrap{--gutter:5vw}.brand{font-size:1.125rem;gap:0.5625rem}.brand img{width:1.875rem}
- nav{gap:1.625rem}.bar{gap:0.75rem}.utility{gap:0.875rem}
+  .wrap{--gutter:5vw}
+
  .intro{min-height:34.0625rem;padding-block:3.75rem}.actions{gap:0.75rem}.actions .pill{padding-inline:1.1875rem;min-height:3.125rem}
  .universe{transform:translateX(2%)}.lead{width:95%;font-size:1.0625rem}
  .tech{font-size:0.9375rem;gap:0.5rem}.ribbon{min-height:6.125rem}
@@ -217,12 +224,12 @@ dialog[open]{animation:arrive .24s ease-out}
 }
 @media(max-width:960px){
  :root{--bar:4.75rem}
- #menu{width:2.75rem;height:2.75rem;display:grid;place-content:center;gap:0.375rem;margin-right:-0.4375rem}
- #menu i{height:1.5px;width:1.4375rem;background:currentColor;transition:transform .25s}
- #menu[aria-expanded=true] i:first-child{transform:translateY(3.75px) rotate(45deg)}
- #menu[aria-expanded=true] i:last-child{transform:translateY(-3.75px) rotate(-45deg)}
- nav{display:none;top:100%;background:#0e121f;box-shadow:0 1.25rem 3.75rem #0007;border:1px solid var(--line);width:min(23.75rem,100%);border-radius:1.125rem;padding:0.625rem 1.5rem;left:auto;right:0;transform:none;max-height:calc(95dvh - var(--bar));overflow:auto}
- nav.visible{display:grid;gap:0}nav a{font-size:1.0625rem;padding:1rem 0}nav a+a{border-top:1px solid var(--line)}
+
+
+
+
+
+
  .intro{grid-template-columns:51% 49%;min-height:31.5625rem;padding-block:3.75rem}
  h1{font-size:9.55vw}.role{font-size:0.65625rem;letter-spacing:.085em;gap:0.5625rem}
  .lead{font-size:1rem;line-height:1.6}.actions .pill{font-size:0.875rem;padding-inline:1rem;gap:0.625rem;min-height:3rem}
@@ -244,7 +251,7 @@ dialog[open]{animation:arrive .24s ease-out}
 }
 @media(max-width:699px){
  :root{--bar:4.25rem}.wrap{--gutter:clamp(1.125rem,5.6vw,2.25rem)}
- .brand{font-size:1.0625rem;gap:0.5rem}.brand img{width:1.6875rem}.utility{gap:0.625rem}.top-cta{display:none}.bar .mobile-contact{display:block}
+
  .intro{display:flex;flex-direction:column;align-items:stretch;padding:clamp(2.3125rem,7vw,3.5rem) 0 1rem;min-height:auto}
  .role{font-size:clamp(0.625rem,2.62vw,0.75rem);letter-spacing:.08em}
  h1{font-size:clamp(3.875rem,17.4vw,6.75rem);margin:.27em 0 .23em -.05em}
@@ -297,14 +304,14 @@ dialog[open]{animation:arrive .24s ease-out}
  .tech{font-size:0.71875rem;gap:0.3125rem}
  .summary,.projects:not(.rows) .card:first-child .summary{padding:1.25rem}
  .jobs p,.bio{font-size:0.9375rem}
- .brand{font-size:1rem;gap:0.4375rem}.brand img{width:1.5625rem}
- .utility{gap:0.375rem}.language-choice{min-width:2.25rem;height:2.1875rem}
+
+  .language-choice{min-width:2.25rem;height:2.1875rem}
  .casecopy{padding:1.5625rem 1.25rem}.dialogbar{padding-inline:1rem}
  .dialogbar .mono{letter-spacing:.02em}
 }
 @media(max-width:350px){
  .actions .pill{padding-inline:0.625rem;gap:0.4375rem}.actions .git .ico:last-child{display:none}
- .language-choice{min-width:2.125rem}.brand{font-size:0.9375rem}.utility{gap:3px}.bar{gap:0.3125rem}
+  .language-choice{min-width:2.125rem}
  .switch button{width:2.25rem;height:2.25rem}.heading h2{font-size:1.6875rem}
  .casecopy h2{font-size:1.875rem}.rolemap strong{font-size:0.875rem}
  .dialogbar{gap:0.4375rem}.dialogbar .mono{font-size:0.59375rem}
@@ -470,7 +477,7 @@ dialog[open]{animation:arrive .24s ease-out}
   height:100%;
   isolation:isolate;
 }
-#stage:not(.ready) :is(.studio-tools,.reflection,.studio-hint) {display:none}
+#stage:not(.ready) :is(.reflection,.studio-hint) {display:none}
 #stage:not(.ready) canvas {visibility:hidden}
 #stage.ready > img {display:none}
 #stage canvas {
@@ -493,37 +500,37 @@ dialog[open]{animation:arrive .24s ease-out}
   background:radial-gradient(ellipse at 34% 50%,#34d9fa68,transparent 42%),
              radial-gradient(ellipse at 64% 58%,#9070ff7a,transparent 44%);
 }
-.studio-tools {
-  position:absolute;
-  bottom:1%;
-  left:50%;
-  transform:translateX(-50%);
-  display:flex;
-  align-items:center;
-  gap:.25rem;
-  padding:.25rem;
-  background:#0d101bdb;
-  backdrop-filter:blur(1rem);
-  border:1px solid var(--line);
-  border-radius:3rem;
-  box-shadow:0 .6rem 1.5rem #02061b30;
-  white-space:nowrap;
-}
-.studio-tools button {
-  min-height:2.5rem;
-  padding:0 .82rem;
-  border-radius:2rem;
-  font-size:.75rem;
-  line-height:1;
-  font-weight:690;
-  color:var(--soft);
-  text-align:center;
-}
-.studio-tools button:hover {color:var(--ink);background:var(--line)}
-.studio-tools [aria-pressed=true] {color:var(--blue);background:#77e9ec22}
-.studio-tools .mini {order:2;width:2.5rem;padding:0;font-size:.875rem}
-.studio-tools::before {content:'';height:1rem;width:1px;background:var(--line);order:1;margin-inline:2px}
-.software [data-material],.software .studio-tools::before {display:none}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .studio-hint {
   position:absolute;
   left:50%;
@@ -539,40 +546,97 @@ dialog[open]{animation:arrive .24s ease-out}
   transition:opacity .25s;
 }
 #stage canvas:is(:hover,:focus-visible):not(:active)~.studio-hint {opacity:1}
-#studio {
-  width:100%;
-  height:100%;
-  max-height:none;
-  overflow:hidden;
-  border:none;
-  border-radius:0;
-  background:radial-gradient(ellipse,#151b36,transparent 68%),var(--bg);
-}
-#studio[open] {display:grid;place-items:center}
-#studio #stage {width:min(97vw,94dvh);height:min(97vw,94dvh)}
-#studio canvas {touch-action:none}
+
+
+
+
+
+
+
+
+
+
+
+
 @media (max-width:960px),(max-height:520px) {
-  .studio-tools {gap:2px}
-  .studio-tools button {padding:0 9px;font-size:12px}
-  .studio-tools .mini {width:38px;padding:0}
-  .studio-tools {bottom:-4%}
-  #studio .studio-tools {bottom:0}
+
+
+
+
+
   #stage canvas {top:-6%}
 }
 @media (max-width:699px) {
   .intro {padding-bottom:2rem}
-  .studio-tools button {padding:0 8px}
-}
-@media (max-width:360px) {
-  .studio-tools button {padding:0 6px;font-size:11.5px}
-  .studio-tools .mini {width:36px}
+
 }
 
+
+
+
+
+/* Navigation: the bar of riezler-digital.de, with this page's entries */
+:root{--bar:84px}
+@media(max-width:900px){:root{--bar:72px}}
+@media(max-height:500px) and (orientation:landscape){:root{--bar:60px}}
+.site-header{--cyan:#60e4ea;--soft:#b6bfd1;--line:#ffffff20;--glare:#68dfe627;--curve:cubic-bezier(.19,1,.22,1);height:var(--bar);position:sticky;top:0;z-index:10;background:#090c15de;backdrop-filter:blur(20px);border-bottom:1px solid #ffffff0f;font-size:16px;line-height:1.65;font-weight:500;letter-spacing:normal}
+.site-header .wrap,.site-header nav,.site-header .tools,.site-header .brand,.site-header .mini,.site-header .btn{display:flex;align-items:center}
+.site-header .wrap{height:100%;justify-content:space-between;position:relative}
+.site-header .brand{font-size:23px;letter-spacing:-.055em;font-weight:790;gap:10px;white-space:nowrap;line-height:1}
+.site-header .brand img{width:37px;height:39px;transition:transform .52s var(--curve)}
+.site-header .brand:hover img{transform:rotate(-13deg) scale(1.09)}
+.site-header .brand b{font-weight:500;color:#bac2d5}
+.site-header nav,.site-header .tools{gap:clamp(20px,2.7vw,46px);font-size:14px;font-weight:630}
+.site-header nav{color:#c3c9d7}
+.site-header nav a{position:relative;color:inherit}
+.site-header nav a:before{content:'';position:absolute;height:1px;left:0;right:0;bottom:-7px;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--cyan),#ae91ee);transition:transform .6s var(--curve)}
+.site-header nav a:is(:hover,.active){color:var(--cyan)}
+.site-header nav a:is(:hover,.active):before{transform:scaleX(1)}
+.site-header .tools{gap:20px}
+.site-header .mini{justify-content:center;gap:8px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);font-size:16px;transition:color .3s,background .3s,box-shadow .3s}
+.site-header .mini:hover{color:var(--cyan);background:#ffffff08;box-shadow:0 0 22px var(--glare)}
+.site-header #menu,.site-header .mobile{display:none}
+.site-header .ico{display:inline-block;width:1.28em;height:1.28em;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;transition:transform .52s var(--curve)}
+.site-header .btn{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;justify-content:center;gap:14px;border-radius:100px;background:#64e3ea;color:#05131c;padding:0 20px;min-height:44px;font-size:14px;font-weight:780;letter-spacing:-.012em;transition:background .22s,transform .22s,box-shadow .22s}
+.site-header .btn:hover{background:#90f4f4;transform:translateY(-2px);box-shadow:0 5px 35px #52e4e326}
+.site-header .btn .ico{stroke-width:2}
+.site-header .btn:hover .ico{transform:translate(3px,-3px)}
+.site-header .btn:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse 75% 180% at var(--mx,50%) var(--my,50%),#ffffff5e,transparent 74%);opacity:0;transition:opacity .24s}
+.site-header .btn:hover:before{opacity:1}
+.site-header .btn:active,.site-header .mini:active{scale:.97}
+.site-header:after{content:'';position:absolute;inset:auto 0 0;height:2px;transform-origin:left;transform:scaleX(var(--read,0));background:linear-gradient(90deg,#4cd8e1,#73a9fb,#b795fb);pointer-events:none}
+.site-header nav .language-switch{display:none}
+@media(max-width:1100px){.site-header .brand{font-size:20px}.site-header .tools{gap:10px}.site-header .btn{padding-inline:19px;gap:13px}}
+@media(max-width:900px){
+ .site-header #menu{display:flex}
+ .site-header nav{display:none;position:absolute;inset:100% 0 auto;background:#0e1321;padding:20px 5% 32px;border-bottom:1px solid var(--line);box-shadow:0 28px 40px #0006;white-space:normal;max-height:none;width:auto;border-radius:0;border-top:0;overflow:visible;transform:none}
+ .site-header nav.visible{display:grid;gap:0;animation:appear .46s var(--curve) backwards}
+ .site-header nav a,.site-header .mobile{display:block;padding:13px 0;border-bottom:1px solid var(--line);font-size:17px}
+ .site-header nav a+a{border-top:0}
+ .site-header nav a:before{display:none}
+ .site-header .tools .language-switch{display:none}
+ .site-header nav.visible .language-switch{display:flex;width:max-content;margin-top:18px}
+ .site-header nav .language-choice{padding:0;border:0;font-size:13px;min-width:44px;height:36px}
+}
+@media(max-width:560px){.site-header .brand{font-size:18px;gap:6px}.site-header .brand img{width:28px;height:30px}.site-header .tools{gap:8px}.site-header .btn{font-size:12px;min-height:38px;padding-inline:14px;gap:8px}.site-header .mini{width:36px;height:36px}.site-header .btn .ico{display:none}}
+@media(max-width:480px){.site-header .brand{font-size:17px}.site-header .brand img{width:25px}}
+@media(max-width:374px){.site-header .tools{gap:5px}.site-header .mini{width:32px;height:32px}.site-header .btn{font-size:11px;padding-inline:10px}.site-header .brand{font-size:16px}}
+@media(max-width:340px){.site-header .brand img{width:20px}.site-header .brand{font-size:14px}.site-header .mini{width:30px;height:30px}}
+@keyframes appear{from{opacity:0;translate:0 22px}}
+@media(prefers-reduced-motion:reduce){.site-header .btn:hover,.site-header .btn:hover .ico,.site-header .brand:hover img{transform:none}}
+@property --lm-ink{syntax:"<number>";inherits:true;initial-value:1}
+html[data-language-morph]{--lm-ink:0;transition:--lm-ink .34s .05s ease}
+html[data-language-morph="in"]{--lm-ink:1;transition:--lm-ink .45s ease}
+html[data-language-morph] body *{-webkit-text-fill-color:color-mix(in srgb,currentColor calc(var(--lm-ink)*100%),transparent);text-decoration-color:color-mix(in srgb,currentColor calc(var(--lm-ink)*100%),transparent)}
+html[data-language-morph] .language-switch,html[data-language-morph] .language-switch *{-webkit-text-fill-color:currentColor;text-decoration-color:currentColor}
+html[data-language-morph] svg text{fill-opacity:var(--lm-ink)}
 </style>
 </head>
 <body id="top">
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="menu-icon" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 3v18m-8-8 8 8 8-8"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
   <symbol viewBox="0 0 24 24" id="hold"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
@@ -581,12 +645,13 @@ dialog[open]{animation:arrive .24s ease-out}
 <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .5a11.8 11.8 0 0 0-3.73 23c.6.1.81-.26.81-.57v-2.2c-3.3.72-4-1.42-4-1.42-.54-1.4-1.32-1.75-1.32-1.75-1.08-.74.08-.73.08-.73 1.2.09 1.82 1.23 1.82 1.23 1.06 1.82 2.79 1.3 3.47 1 .11-.78.42-1.31.76-1.61-2.63-.3-5.4-1.32-5.4-5.87 0-1.3.47-2.36 1.23-3.19-.13-.3-.54-1.5.12-3.14 0 0 1-.32 3.26 1.22a11.3 11.3 0 0 1 5.94 0c2.26-1.54 3.26-1.22 3.26-1.22.66 1.64.25 2.84.12 3.14.77.83 1.23 1.89 1.23 3.19 0 4.56-2.77 5.56-5.42 5.86.43.37.81 1.09.81 2.2v3.29c0 .32.22.68.82.57A11.8 11.8 0 0 0 12 .5Z"/></symbol>
 </defs></svg>
 <a class="skip" href="#main"><span class="translation" data-msg="0">Zum Inhalt</span></a>
-<header><div class="wrap bar">
-<a class="brand" href="#top"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDIiIGhlaWdodD0iMTA2IiB2aWV3Qm94PSIxMyAxMCAxMDIgMTA2IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlJpZXpsZXIgRGlnaXRhbCBTaWduZXQiPgogIDx0aXRsZT5SaWV6bGVyIERpZ2l0YWwg4oCUIFNpZ25ldDwvdGl0bGU+CiAgPGRlc2M+T2ZmZW5lcyBnZWZhbHRldGVzIEJhbmQgbWl0IGN5YW5mYXJiZW5lciBSw7xja3NlaXRlIHVuZCB2aW9sZXR0ZXIgZGlhZ29uYWxlciBWb3JkZXJzZWl0ZS48L2Rlc2M+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTQgMTIpIj4KICAgIDxwYXRoIGZpbGw9IiMyRUM0Q0UiIGQ9Ik0wLjcgMjYuM0MwLjcgMTguNSA5LjQgMTIuMiAyMS4zIDcuM0MzNC41IDEuOCA0OS42IC0xLjMgNjQuNSAwLjFDODAuMyAxLjUgOTIuNCA5LjQgOTcuNCAxOS4xQzk5LjMgMjIuOCAxMDAgMjYuMSA5OS41IDI5Qzk3LjggMjMuOCA5MS4zIDIwLjQgODIuNCAxOS45QzY1LjEgMTguOCA0OC45IDI0LjIgMzIuNyAzNC4yQzE3LjIgNDMuOCA0LjcgNTUuOCAyLjQgNjMuOEMwLjEgNzEuNCA4LjggNzcuMSAxOS4zIDgyLjdDMjQuMyA4NS4zIDI5LjggODcuNiAzNS4xIDg5LjdDMjUuOSA5NC4yIDE1LjYgOTguNiA2LjEgMTAxLjVDMi41IDEwMi42IDAuNyAxMDAuOSAwLjcgOTcuNloiLz4KICAgIDxwYXRoIGZpbGw9IiNBNjhCRUEiIGQ9Ik0xOC4xIDQ2LjVDMjEuNyA1MC4xIDI3LjEgNTMuMSAzMy4zIDU2LjhMNjEuMyA3My4xQzY4LjkgNzcuNiA3MS4zIDc5LjEgNzIuNiA4My4zQzczLjUgODYuOSA3NC40IDk2LjQgNzUuNyAxMDIuNUM2My42IDk4LjggNTAuNiA5My4zIDM2LjMgODYuOEMyMy44IDgxLjEgMTEuNiA3Ni42IDYuOCA3MC43QzEuNCA2NC4xIDcuMSA1Ny4xIDE4LjEgNDYuNVoiLz4KICA8L2c+Cjwvc3ZnPgo=" width="36" height="37" alt="">Benjamin Riezler</a>
-<nav id="nav" aria-label="Navigation"><a href="#work"><span class="translation" data-msg="1">Projekte</span></a><a href="#about"><span class="translation" data-msg="2">Über mich</span></a><a href="#experience"><span class="translation" data-msg="3">Werdegang</span></a><a class="mobile-contact" href="#contact"><span class="translation" data-msg="4">Kontakt</span></a></nav>
-<div class="utility"><div class="named language-switch" role="group" data-label="170" aria-label="Sprache" translate="no"><button type="button" class="language-choice" data-lang="de" aria-label="Deutsch" aria-pressed="true">DE</button><button type="button" class="language-choice" data-lang="en" aria-label="English" aria-pressed="false">EN</button></div>
-<a class="pill top-cta" href="#contact"><span class="translation" data-msg="4">Kontakt</span> <svg aria-hidden="true" class="ico"><use href="#out"/></svg></a>
-<button id="menu" class="named" data-label="171" aria-label="Menü" aria-controls="nav" aria-expanded="false"><i></i><i></i></button></div>
+<header class="site-header"><div class="wrap">
+<a class="brand" href="#top" aria-label="Benjamin Riezler"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDIiIGhlaWdodD0iMTA2IiB2aWV3Qm94PSIxMyAxMCAxMDIgMTA2IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlJpZXpsZXIgRGlnaXRhbCBTaWduZXQiPgogIDx0aXRsZT5SaWV6bGVyIERpZ2l0YWwg4oCUIFNpZ25ldDwvdGl0bGU+CiAgPGRlc2M+T2ZmZW5lcyBnZWZhbHRldGVzIEJhbmQgbWl0IGN5YW5mYXJiZW5lciBSw7xja3NlaXRlIHVuZCB2aW9sZXR0ZXIgZGlhZ29uYWxlciBWb3JkZXJzZWl0ZS48L2Rlc2M+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTQgMTIpIj4KICAgIDxwYXRoIGZpbGw9IiMyRUM0Q0UiIGQ9Ik0wLjcgMjYuM0MwLjcgMTguNSA5LjQgMTIuMiAyMS4zIDcuM0MzNC41IDEuOCA0OS42IC0xLjMgNjQuNSAwLjFDODAuMyAxLjUgOTIuNCA5LjQgOTcuNCAxOS4xQzk5LjMgMjIuOCAxMDAgMjYuMSA5OS41IDI5Qzk3LjggMjMuOCA5MS4zIDIwLjQgODIuNCAxOS45QzY1LjEgMTguOCA0OC45IDI0LjIgMzIuNyAzNC4yQzE3LjIgNDMuOCA0LjcgNTUuOCAyLjQgNjMuOEMwLjEgNzEuNCA4LjggNzcuMSAxOS4zIDgyLjdDMjQuMyA4NS4zIDI5LjggODcuNiAzNS4xIDg5LjdDMjUuOSA5NC4yIDE1LjYgOTguNiA2LjEgMTAxLjVDMi41IDEwMi42IDAuNyAxMDAuOSAwLjcgOTcuNloiLz4KICAgIDxwYXRoIGZpbGw9IiNBNjhCRUEiIGQ9Ik0xOC4xIDQ2LjVDMjEuNyA1MC4xIDI3LjEgNTMuMSAzMy4zIDU2LjhMNjEuMyA3My4xQzY4LjkgNzcuNiA3MS4zIDc5LjEgNzIuNiA4My4zQzczLjUgODYuOSA3NC40IDk2LjQgNzUuNyAxMDIuNUM2My42IDk4LjggNTAuNiA5My4zIDM2LjMgODYuOEMyMy44IDgxLjEgMTEuNiA3Ni42IDYuOCA3MC43QzEuNCA2NC4xIDcuMSA1Ny4xIDE4LjEgNDYuNVoiLz4KICA8L2c+Cjwvc3ZnPgo=" width="37" height="39" alt=""><span>Benjamin <b>Riezler</b></span></a>
+<nav id="nav" aria-label="Navigation"><a href="#work"><span class="translation" data-msg="1">Projekte</span></a><a href="#about"><span class="translation" data-msg="2">Über mich</span></a><a href="#experience"><span class="translation" data-msg="3">Werdegang</span></a><a class="mobile" href="#contact"><span class="translation" data-msg="4">Kontakt</span></a>
+ <div class="named language-switch" role="group" data-label="170" aria-label="Sprache" translate="no"><button type="button" class="language-choice" data-lang="de" aria-label="Deutsch" aria-pressed="true">DE</button><button type="button" class="language-choice" data-lang="en" aria-label="English" aria-pressed="false">EN</button></div></nav>
+<div class="tools"><div class="named language-switch" role="group" data-label="170" aria-label="Sprache" translate="no"><button type="button" class="language-choice" data-lang="de" aria-label="Deutsch" aria-pressed="true">DE</button><button type="button" class="language-choice" data-lang="en" aria-label="English" aria-pressed="false">EN</button></div>
+<a class="btn" href="#contact"><span class="translation" data-msg="4">Kontakt</span> <svg aria-hidden="true" class="ico"><use href="#up"/></svg></a>
+<button id="menu" class="mini named" data-label="171" aria-label="Menü" aria-controls="nav" aria-expanded="false"><svg aria-hidden="true" class="ico"><use href="#menu-icon"/></svg></button></div>
 </div></header>
 <main id="main">
 <section class="hero">
@@ -607,13 +672,6 @@ dialog[open]{animation:arrive .24s ease-out}
      <div class="reflection"></div>
      <canvas id="sculpture" width="640" height="640" tabindex="0" role="group" class="named" data-label="172" aria-label="Interaktive 3D-Skulptur. Mit Maus, Finger oder Pfeiltasten drehen. Mit Pos1 zurücksetzen."></canvas>
      <span class="studio-hint" aria-hidden="true"><span class="translation" data-msg="8">Ziehen zum Drehen</span></span>
-     <div class="named studio-tools" role="group" data-label="173" aria-label="Darstellung der Skulptur">
-      <button data-material aria-pressed="true"><span class="translation" data-msg="9">Glas</span></button>
-      <button data-material aria-pressed="false"><span class="translation" data-msg="10">Gitter</span></button>
-      <button data-material aria-pressed="false"><span class="translation" data-msg="11">Chrom</span></button>
-      <button class="mini" id="play" aria-label="Animation pausieren"><svg aria-hidden="true" class="ico"><use href="#hold"/></svg></button>
-      <button class="mini" id="zoom" title="3D-Ansicht vergrößern" aria-label="3D-Ansicht vergrößern"><svg aria-hidden="true" class="ico"><use href="#expand"/></svg></button>
-     </div>
    </div></div>
 </div>
 </div></section>
@@ -778,7 +836,6 @@ dialog[open]{animation:arrive .24s ease-out}
 </section></main>
 <dialog id="case" aria-labelledby="caseTitle"><div class="dialogbar"><span class="mono" id="num"></span><div class="named language-switch" role="group" data-label="170" aria-label="Sprache" translate="no"><button type="button" class="language-choice" data-lang="de" aria-label="Deutsch" aria-pressed="true">DE</button><button type="button" class="language-choice" data-lang="en" aria-label="English" aria-pressed="false">EN</button></div><button class="named dismiss" data-label="179" aria-label="Schließen"><svg aria-hidden="true" class="ico"><use href="#close"/></svg></button></div>
 <div id="inside"></div><button id="next"><span class="translation" data-msg="169">Nächstes Projekt</span><svg aria-hidden="true" class="ico"><use href="#arrow"/></svg></button></dialog>
-<dialog id="studio" class="named" data-label="180" aria-label="3D-Modell"></dialog>
 <script>'use strict';
 const $=id=>document.getElementById(id);
 const root=document.documentElement;
@@ -787,6 +844,7 @@ const menu=$('menu'),nav=$('nav');
 function toggleMenu(open){
  menu.setAttribute('aria-expanded',String(open));
  nav.classList.toggle('visible',open);
+ menu.querySelector('use').setAttribute('href',open?'#close':'#menu-icon');
 }
 menu.onclick=()=>{
  const open=!nav.classList.contains('visible');
@@ -795,13 +853,13 @@ menu.onclick=()=>{
 };
 document.addEventListener('keydown',e=>{
  if(e.key==='Tab'&&nav.classList.contains('visible')){
-  const links=[...nav.querySelectorAll('a')].filter(a=>a.getBoundingClientRect().width);
+  const links=[...nav.querySelectorAll('a,button')].filter(a=>a.getBoundingClientRect().width);
   if(e.target===links[e.shiftKey?0:links.length-1]){
    e.preventDefault();toggleMenu(false);menu.focus();
   }
  }
 });
-document.addEventListener('click',e=>{if(!menu.contains(e.target))toggleMenu(false)});
+document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!e.target.closest('#nav .language-switch'))toggleMenu(false)});
 document.addEventListener('focusin',e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))toggleMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('visible')){toggleMenu(false);menu.focus()}});
 const dictionary=[["Zum Inhalt","Skip to content"],["Projekte","Projects"],["Über mich","About"],["Werdegang","Experience"],["Kontakt","Contact"],["Softwareentwicklung & KI-Systeme","Software & AI Systems Engineer"],["Ich entwickle Software für vernetzte Geräte und KI-Agenten. Was ich baue, betreibe ich auch selbst.","I develop software for connected devices and AI agents. I also run the systems I build."],["Projekte ansehen","View projects"],["Ziehen zum Drehen","Drag to rotate"],["Glas","Glass"],["Gitter","Wireframe"],["Chrom","Chrome"],["Ausgewählte Projekte","Selected projects"],["Entwicklung & Betrieb","Engineering & operations"],["KI-Plattform","AI platform"],["Über Telegram steuere ich die Entwicklung und den Betrieb von Riezler Digital. Cloud-Agenten planen und prüfen. Ein lokales KI-Modell schreibt den Code.","I run software development and operations at Riezler Digital through Telegram. Cloud agents plan and review the work. A local AI model writes the code."],["Mein KI-Betriebssystem für Riezler Digital","My AI operating system for Riezler Digital"],["Jeden Morgen schickt mir ein Telegram-Bot den Stand meiner Projekte. Er zeigt, was die Agenten gestern erledigt haben und wo sie feststecken. Im Control Center öffne ich den zugehörigen Arbeitsplan. Rückfragen und Ergebnisse erhalte ich direkt in Telegram.","Every morning, a Telegram bot tells me what the agents finished yesterday and where they got stuck. I open the corresponding plan in the Control Center. Questions and results come straight to Telegram."],["Planung & Prüfung","Planning & review"],["Lokale Umsetzung","Local execution"],["Das teurere Cloud-Modell nutze ich nur für Planung und Prüfung. Den Code schreibt das lokale Modell auf meiner eigenen Hardware. So halte ich die Kosten niedrig und der Code bleibt beim Schreiben im Haus.","I use the more expensive cloud model only for planning and review. The local model writes the code on my own hardware. This keeps costs down and the code stays in-house while it’s being written."],["Vom Auftrag zum Release","From request to release"],["Für diese Arbeit habe ich einen Graph-Runner entwickelt. Er verbindet die einzelnen Aufträge, Prüfungen und Freigaben zu einem Ablauf. Ändert ein Agent zum Beispiel ein Buchungsformular, muss der Buchungstest bestehen. Ein „Fertig“ im Chat reicht dafür nicht. Das lokale Modell hat keinen Zugriff auf Zugangsdaten. Es darf Änderungen weder hochladen noch ausrollen. Alles, was seinen eigenen Entwicklungszweig verlässt, braucht meine Freigabe. Nur der Runner darf nach bestandener Prüfung ausliefern.","I built a graph runner that connects assignments, checks and approvals into one workflow. For example, when an agent changes a booking form, the booking test still has to pass, even if the agent reports success. The local model may not push, deploy or touch credentials. Anything that leaves its own branch needs my approval. Only the runner ships, and only after the review has passed."],["Planen","Plan"],["Claude Code oder Codex zerlegt meinen Auftrag in bis zu 32 Schritte. Für jeden Knoten im Graphen legt der Planer die Rolle, die benötigten Rechte, passende Arbeitsanleitungen (Skills) und Wiki-Seiten fest. Auch die Abnahmekriterien und Testbefehle stehen vor dem Start fest. Ändert ein Graph Verhalten oder Betrieb, aktualisiert ein eigener Schritt das Wiki. Am Ende steht immer ein Prüfschritt, der die ganze Testsuite laufen lässt und nichts ändert.","Claude Code or Codex breaks my request into up to 32 steps. Each node gets a role, permissions, skills and relevant wiki pages. The planner also defines acceptance criteria and test commands before work starts. If a graph changes behaviour or operations, a dedicated step updates the wiki. Every graph ends with a check step that runs the full test suite and changes nothing."],["Freigeben","Approve"],["In der Mini App prüfe ich den Plan. Ich kann ihn sofort starten, für einen Zeitpunkt einplanen oder wöchentlich wiederholen lassen. Jeder neue Graph wartet auf meine Freigabe. Bei Rückfragen kann ich direkt im Graphen mit dem prüfenden Agenten sprechen.","I review the plan in the Mini App. I can start it now, schedule a time or set it to run weekly. Each new graph waits for my approval. I can ask the reviewer questions in a chat attached to that graph."],["Umsetzen","Build"],["Der Runner legt für den Graphen einen eigenen Git-Branch an. Qwen arbeitet über OpenCode einen Knoten nach dem anderen ab. Anschließend führt der Runner selbst die Testbefehle aus. Ihr Ergebnis entscheidet, ob der Schritt bestanden ist.","The runner creates a Git branch for the graph. Qwen uses OpenCode to work through one node at a time. The runner then executes the test commands independently. Their results determine whether the step passes."],["Zusätzlich baue ich gerade eine Qualitätsmessung ein. Nach jedem Schritt vergleicht der Runner die Komplexität jeder geänderten Funktion vor und nach der Änderung. So sehe ich, ob der Code schwerer verständlich geworden ist, auch wenn alle Tests bestehen. Die Messung läuft vorerst nur mit und hält nichts auf. Anhand der gesammelten Werte lege ich später fest, ab wann ein Schritt nachgebessert werden muss.","I’m also adding a code quality check. After each step, the runner compares the complexity of every modified function before and after the change. That tells me when code has become harder to follow, even if all the tests pass. Initially, the check will only record measurements and let work continue. I’ll use the data to decide when a step needs rework."],["Fehler beheben","Recover"],["Scheitert ein Schritt, untersucht der prüfende Agent die Ursache. Er kann den Auftrag präzisieren, Reparaturschritte einfügen oder später einen neuen Versuch starten. So kann ein Auftrag auch über mehrere Tage weiterlaufen.","If a step fails, the reviewer investigates. It can clarify the instructions, insert repair steps or schedule another attempt. A single job can continue across several days."],["Prüfen und ausliefern","Review and deploy"],["Der Prüfer liest die gesamte Änderung und lässt alle Tests laufen. Bei Mängeln ergänzt er den Graphen um weitere Schritte. Nach meiner Freigabe und erfolgreicher Prüfung übernimmt der Runner die Änderung, überträgt sie auf GitHub und rollt sie aus. Schlägt die anschließende Funktionsprüfung fehl, wechselt es automatisch zur vorherigen Version zurück.","The reviewer reads the entire change and runs the full test suite. If it finds issues, it adds repair steps. Once the checks pass and I approve, the runner merges the change, pushes to GitHub and deploys. A failed health check triggers an automatic rollback."],["Auswerten","Evaluate"],["Jeder Agent hält fest, was gut lief, wo er scheiterte und was er ändern würde. Zusammen mit Laufzeit, Versuchen und Tokenverbrauch fließen diese Notizen in die nächste Planung ein. Wiederholt sich ein Problem, legt der Planer selbst einen neuen Skill oder eine neue Agentenrolle an.","Every agent records what went well, where it failed and what it would change. Together with runtime, attempts and token usage, these notes feed into the next plan. If a problem keeps coming back, the planner creates a new skill or agent role on its own."],["Seit Dezember 2026 erfasst der Runner für jeden Graphen den Tokenverbrauch von Planer und Umsetzer. Für den Planer berechnet er daraus die Kosten. Auf dem Mac beginnt die Erfassung des Cloud-Verbrauchs, sobald ich den neuen Agenten installiert habe. Für das lokale Modell fallen pro Anfrage keine zusätzlichen Gebühren an.","Since December 2026, the runner has tracked token usage for the planner and implementer on each graph. I can see the calculated cost for the planner. Tracking cloud usage on my Mac will start once I install the new agent. The local model incurs no additional fee per request."],["Sobald die Qualitätsmessung läuft, fließen auch ihre Werte in die Auswertung ein. So erkenne ich, bei welchen Rollen und Aufträgen die Codequalität leidet.","Once the quality check is running, its measurements will feed into the same review. I’ll be able to see which roles and tasks tend to produce code that is harder to follow."],["North Star und Horizonte","North Star and horizons"],["In Einführung","Rolling out"],["Ein Ziel pro Projekt statt Nebenbaustellen","One goal per project instead of side quests"],["Agenten finden bei der Arbeit ständig neue Aufgaben. Damit sie sich nicht verzetteln, bekommt jedes Projekt einen North Star. Er beschreibt, woran ich das fertige Projekt erkenne, was wir bewusst weglassen und was nie passieren darf. Den Weg dorthin teile ich in Etappen, die ich Horizonte nenne. Jeder Horizont hat eigene Kriterien dafür, wann er fertig ist. Es ist immer genau einer aktiv.","Agents keep finding new tasks while they work. To keep them focused, every project gets a North Star. It describes how I’ll know the project is complete, what we deliberately leave out and what must never happen. I split the work into stages I call horizons. Each horizon has its own completion criteria, and exactly one is active at a time."],["Die Ansicht im Control Center ist in Betrieb. Die Prüfung im Runner rolle ich als Nächstes aus.","The Control Center view is live. I’ll roll out the checks in the runner next."],["Wie der Planer Aufgaben auswählt","How the planner selects tasks"],["Der Planer bekommt den North Star und den aktiven Horizont. Jeder Graph, den er vorschlägt, muss diesen Horizont nennen. Jeder Schritt sagt, welches Kriterium er voranbringt. Fehlt diese Zuordnung, soll der Runner den Vorschlag ablehnen. Passt eine Aufgabe zu keinem Horizont, parkt der Planer sie. Nur Fehler und Sicherheitsfunde dürfen als Wartung sofort laufen.","The planner receives the North Star and the active horizon. Every graph it proposes must name that horizon. Each step states which criterion it advances. The runner will reject proposals that lack this link. If a task fits no horizon, the planner sets it aside. Only bugs and security findings can run immediately as maintenance."],["Das lokale Modell erfährt nur, wofür sein eigener Schritt da ist und was es auslassen soll. Bei der Abschlussprüfung meldet der Prüfer, welche Kriterien des Horizonts erfüllt sind und welche noch fehlen. Berührt eine Änderung einen ausgeschlossenen Bereich, gilt sie als unfertig.","The local model only learns the purpose of its own step and what to leave out. In the final review, the reviewer reports which criteria the work meets and which are still open. A change that touches an excluded area counts as unfinished."],["Nur ich gebe den North Star frei und schließe einen Horizont ab. Die Entwürfe des Planers warten im Control Center auf meine Entscheidung.","Only I can approve a North Star or close a horizon. The planner’s drafts wait for my decision in the Control Center."],["Automatisierte Tests · Dezember 2026","Automated tests · December 2026"],["Graph-Runner","Graph runner"],["über 240","over 240"],["über 500","over 500"],["KI-Gateway","AI gateway"],["rund 200","about 200"],["Meine Schaltzentrale in Telegram","My control center in Telegram"],["Im Control Center, einer Telegram Mini App, verfolge ich alle Graphen. Jeder läuft auf dem Gerät, auf dem sein Projekt liegt. Das kann ein Mac, ein Tablet oder ein Android-Smartphone sein. Ich sehe den Git-Stand der Projekte, den Geräteabgleich und die Regeln, die das System tatsächlich durchsetzt. Entdecken Agenten weitere Aufgaben, schlagen sie dafür neue Graphen vor. Wird ein Projekt unübersichtlich, bespreche ich das Aufräumen im Chat mit dem Planer. Er schlägt für jede Stufe einen eigenen Graphen vor. Zuerst löschen wir erledigte Branches, dann führen wir saubere Entwicklungszweige zusammen und zuletzt lösen wir Konflikte. Jede Stufe startet erst mit meiner Freigabe.","In the Control Center, a Telegram Mini App, I follow every graph. Each one runs on the device that holds its project, whether that’s a Mac, a tablet or an Android phone. It shows the Git state of my projects, device synchronisation and the rules the system actually enforces. Agents can propose new graphs for work they discover along the way. When a project gets cluttered, I talk the cleanup through with the planner in a chat. It proposes a separate graph for each stage. First we delete finished branches, then merge clean lines of work and finally resolve conflicts. Each stage needs my approval before it starts."],["Das Herzstück läuft auf einem Raspberry Pi. Hier verbindet meine in Rust geschriebene Bridge den Graph-Runner mit dem Wiki und dem Gedächtnis der Agenten. Jede Rolle hat pro Projekt einen eigenen Speicher. Die Agenten pflegen das Wiki selbst.","The core runs on a Raspberry Pi. My Rust bridge connects the graph runner to the wiki and agent memory. Each role has separate memory for each project. The agents maintain the wiki themselves."],["Ich entwickle auch die Skill-Bibliothek und einen Dienst, der Betriebssignale auswertet. Im Control Center prüfe ich die Skills und die gespeicherten Einträge der Agenten.","I also build the library of agent skills and a service that analyses operational signals. I inspect the agents’ skills and memory entries in the Control Center."],["Eigene KI-Infrastruktur","My own AI infrastructure"],["Meine Sprachmodelle laufen auf einem Mini-PC mit AMD-Prozessor. Für den Grafikchip sind 96 GB Speicher reserviert. Den Zugang steuert ein Gateway, das ich selbst entwickelt habe. Seine Programmierschnittstelle (API) ist mit OpenAI kompatibel.","My language models run on a mini PC with an AMD processor and 96 GB of memory reserved for graphics. I built a gateway to control access. Its application programming interface (API) is compatible with OpenAI."],["Meine Agenten und eingeladene Nutzer erhalten jeweils einen eigenen Schlüssel von der Lizenzverwaltung. Sperre ich einen Schlüssel, weist das Gateway schon die nächste Anfrage ab. Ein Server im Rechenzentrum leitet Anfragen durch einen verschlüsselten Tunnel weiter. Dafür muss ich zu Hause keinen Port öffnen.","My agents and invited users each get a key from the licensing service. When I revoke a key, the gateway rejects the very next request. A server in a data centre forwards requests through an encrypted tunnel, so I don’t need to open a port at home for this service."],["Das Gateway verwaltet die Warteschlange, Konten und Limits. Es erfasst den Verbrauch pro Anfrage. Im Portal sieht jeder nur die eigene Nutzung. Braucht ein Modell den Grafikchip für sich, wartet das nächste, bis der Chip wieder frei ist.","The gateway manages queues, accounts and limits. It meters every request. People can only see their own usage in the portal. When a model needs exclusive use of the graphics chip, the next one waits until the chip is free."],["Sechs Betriebsarten im Monitor","Six operating modes in the monitor"],["Zwei Sprachmodelle parallel","Two language models in parallel"],["Sprachmodell und Bilderzeugung","Language model and image generation"],["Nur Bilderzeugung","Image generation only"],["Modell mit 122 Milliarden Parametern","A 122-billion-parameter model"],["Strata für lange Texte","Strata for long texts"],["Gufo für die Graph-Agenten","Gufo for graph agents"],["Den Monitor habe ich selbst entwickelt. Nur meine Geräte können ihn öffnen. Für jeden Arbeitsplatz sehe ich live, ob das Modell liest oder schreibt, wie schnell es arbeitet und wie lange es noch braucht. Kleine Pixelfiguren schlafen, fressen, trainieren oder rufen. Den Verbrauch kann ich pro Nutzer nach Tag, Woche und Monat aufschlüsseln.","I built the monitor myself. Only my own devices can access it. For each slot I can see whether the model is reading or writing, how fast it’s working and how much time is left. Little pixel creatures sleep, eat, work out or shout. I can break down usage by person, day, week and month."],["Ein Raspberry Pi prüft den Dienst alle zwei Minuten von außen. Alle 15 Minuten fordert er eine echte Modellantwort an. Bei einer Störung bekomme ich eine Nachricht in Telegram.","A Raspberry Pi checks the service from outside every two minutes. Every 15 minutes it asks for a real model response. It alerts me on Telegram if something goes wrong."],["Zwei Laufzeiten im Praxistest","Two runtimes in practice"],["Strata und Gufo habe ich eingerichtet, abgesichert und auf meiner Hardware vermessen. Die Textmenge messe ich in Tokens. Das sind kleine Texteinheiten wie Wörter oder Wortteile.","I set up and secured Strata and Gufo, then measured both on my hardware. I measure text length in tokens, small units of text such as words or parts of words."],["Ein ganzes Projekt in einer Anfrage","A whole project in one request"],["Für lange Texte nutze ich eine stark komprimierte Fassung von Qwen 3.8 Flash mit einer Laufzeit für den AMD-Grafikchip. Vier Arbeitsplätze verarbeiten parallel jeweils rund 192.000 Tokens. Je nach Umfang passt ein ganzer Projektordner oder ein langer Bericht in eine Anfrage.","For long texts I run a highly compressed version of Qwen 3.8 Flash on a dedicated runtime for the AMD graphics chip. Four parallel slots each hold roughly 192,000 tokens. Depending on size, a full codebase or a long report can fit into one request."],["Beim Wechsel zu Strata lässt der Server laufende Anfragen zuerst fertig werden. Schlägt die Umstellung fehl, bleibt er gesperrt und zeigt den Fehler an.","When I switch to Strata, the server lets active requests finish first. If the switch fails, the server stays locked and shows the error."],["In einem Test mit über 195.000 Tokens fand das Modell alle versteckten Prüfschlüssel am Anfang, in der Mitte und am Ende des Texts.","In a test with more than 195,000 tokens, the model found all the hidden check keys at the beginning, middle and end of the text."],["Mit der ersten Einstellung dauerte das Einlesen ohne Zwischenspeicher rund sechs Minuten. Mit wiederverwendetem Zwischenspeicher waren es 34 Sekunden.","With the initial settings, reading the input took about six minutes from a cold start. Reusing the cache reduced that to 34 seconds."],["Acht Arbeitsplätze bestanden alle Prüfungen. Sie belegten aber 89 GB Grafikspeicher und brauchten über zehn Minuten. Für den Alltag habe ich deshalb vier gewählt.","Eight slots passed every check. They used 89 GB of graphics memory and took more than ten minutes, so I chose four for daily use."],["Ändere ich das Modell, die Kontextlänge oder die Speicheraufteilung, teste ich die Kapazität neu.","I repeat the capacity test whenever I change the model, context length or memory layout."],["Wie Qwen 4 den Code für meine Graphen schreibt","How Qwen 4 writes code for my graphs"],["Gufo ist die Laufzeit für Qwen 4. Von 35 Milliarden Parametern sind pro Token rund drei Milliarden aktiv. Als lokales Modell in der Rolle S1 setzt Qwen 4 die Schritte um, die Claude Code oder Codex geplant haben.","Gufo is the runtime for Qwen 4. About three billion of its 35 billion parameters are active per token. As the local model in the S1 role, Qwen 4 implements the steps planned by Claude Code or Codex."],["Prüfsummen legen das Container-Abbild und die Modelldateien fest. So startet nur die geprüfte Fassung. Ein abgeschotteter Dienst startet und stoppt Gufo erst nach meiner Bestätigung im Monitor. Nach einem Neustart kehrt der Server automatisch in den Normalbetrieb zurück.","Checksums pin the container image and model files so only the verified version starts. An isolated service starts and stops Gufo only after I confirm in the monitor. After a reboot, the server automatically returns to normal operation."],["Für den Zugriff schalte ich Konto und Schlüssel einzeln frei. Solange Gufo den Grafikchip belegt, läuft eine Kopie des kleinen Entscheidungsmodells auf dem Hauptprozessor. In meinem Test las Qwen 4 eine Eingabe mit 196.000 Tokens in 71 Sekunden ein.","I grant access to both the account and its key individually. While Gufo uses the graphics chip, a copy of the small decision model runs on the main processor. In my test, Qwen 4 read a 196,000-token input in 71 seconds."],["Software für Firmen","Business software"],["Für Firmen habe ich einen eigenen App-Starter mit Rust und Flutter entwickelt. Jede Firma bekommt eine eigene Instanz mit Konten und Rollen. Eine Lizenz schaltet die jeweiligen Anwendungen frei. Der Starter läuft im Browser und auf Android. Wer im Browser über den Starter ins CRM, zu Faktura oder zu Tickets wechselt, ist dort sofort angemeldet.","For businesses, I built a separate application launcher in Rust and Flutter. Each company gets its own instance with accounts and roles. Licences unlock the individual apps. The launcher runs on the web and Android. On the web, opening CRM, invoicing or tickets from the launcher signs you in automatically."],["Kundenverwaltung (CRM)","Customer management (CRM)"],["Hier verwalte ich Firmen, Kontakte, Verkaufschancen und Aufgaben. Über die Schnittstelle für KI-Agenten (MCP) stehen dafür 29 Werkzeuge bereit.","I manage companies, contacts, deals and tasks here. The interface for AI agents (MCP) provides 29 tools."],["Kunden legen Anfragen im Portal an und verfolgen die Bearbeitung. Das Ticketsystem speichert Anhänge verschlüsselt.","Customers open requests in the portal and track progress. The ticket system encrypts attachments."],["Faktura","Invoicing"],["In Entwicklung","In development"],["Der Server prüft Pflichtangaben, rechnet in Cent und vergibt fortlaufende Nummern. Das Original bleibt im Archiv unverändert. Stornos und Korrekturen sind eigene, verknüpfte Belege. Der Prototyp ist für echte Rechnungen noch nicht freigegeben.","The server checks required fields, calculates in whole cents and assigns sequential numbers. The archive preserves the original and links it to separate cancellation and correction records. The prototype is not approved for real invoices."],["Lizenzverwaltung","Licensing"],["Eine zentrale Stelle stellt Lizenzen aus. Die Firmeninstanz prüft die Signatur vor Ort, auch ohne Internetverbindung.","A central service issues licences. Each company’s instance verifies the signature locally, even when offline."],["Termine","Meetings"],["Ich plane Besprechungen und richte feste Räume ein. Das System gleicht Aufnahmen ab und legt sie mit den Mitschriften ab.","I schedule meetings and set up persistent rooms. The system syncs recordings and stores them alongside transcripts."],["Dokumente","Documents"],["Dokumente lassen sich zwischen Geräten abgleichen und durchsuchen. Der Passworttresor bleibt separat gesperrt, auch wenn das Archiv geöffnet ist. Die Android-App prüft signierte Updates vor der Installation. Beim Abgleich zwischen Android-Geräten akzeptiert die App ausschließlich einen hybriden Schlüsselaustausch mit Post-Quanten-Verfahren.","Documents sync across devices and support full-text search. The password vault stays locked independently of the archive. The Android app verifies signed updates before installing them. When syncing between Android devices, the app requires a hybrid key exchange with a post-quantum component."],["E-Mail","Email"],["Ein Dienst auf dem Raspberry Pi verbindet die Agenten zum Lesen und Senden von E-Mails mit bestehenden Postfächern. Ich genehmige die vorbereitete Antwort vor dem Versand. Bleibt die Zustellung unklar, verhindert das Versandjournal einen automatischen zweiten Versuch.","A service on the Raspberry Pi connects agents to existing mailboxes to read and send email. I approve the proposed reply before it goes out. If the sending status is unclear, the delivery log prevents automatic retries."],["Datensicherung","Backups"],["Alle sechs Stunden sichert Restic die Anwendungen verschlüsselt auf meinem eigenen Netzwerkspeicher.","Every six hours, Restic writes encrypted backups of the applications to my own network storage."],["Wo ich den hybriden Schlüsselaustausch nachgewiesen habe","Where I’ve verified hybrid key exchange"],["Auf Verbindungen, die ich selbst kontrolliere, kombiniere ich schrittweise das klassische Verfahren X25519 mit dem Post-Quanten-Verfahren ML-KEM. Damit will ich heute aufgezeichnete Daten vor späteren Angriffen mit Quantencomputern schützen. Als Nachweis zählt für mich nur, welches Verfahren beide Seiten beim Verbindungsaufbau tatsächlich ausgehandelt haben.","On connections I control, I’m gradually combining the classical X25519 method with the post-quantum method ML-KEM. My aim is to protect traffic recorded today from future attacks using quantum computers. I count a connection as verified only when I’ve checked what the two sides actually negotiated as they connected."],["Beim Dokumentenabgleich zwischen Android-Geräten lässt die App nur das hybride Verfahren zu. Ich habe das auf echten Geräten im WLAN und über mein privates Netz geprüft. Der Nachweis gilt für die Verbindung der Apps untereinander.","For document sync between Android devices, the app only accepts hybrid key exchange. I verified this on real devices over Wi-Fi and across my private network. The verification applies to the connection between the apps."],["Beim Fernzugriff auf meine Server über SSH handeln meine Rechner ebenfalls einen hybriden Schlüsselaustausch aus. Hier kommt das Post-Quanten-Verfahren sntrup761 zum Einsatz.","For remote access to my servers over SSH, my computers also negotiate a hybrid key exchange. This uses the post-quantum method sntrup761."],["Meine öffentlichen Dienste unterstützen den hybriden Austausch mit kompatiblen Geräten. Ältere Programme können sich weiterhin klassisch verbinden.","My public services support hybrid exchange with compatible devices. Older clients can still connect using classical methods."],["Für jede Verbindung der Suite halte ich fest, ob ich den hybriden Austausch nachgewiesen habe, was eine Umstellung noch verhindert oder warum sie dort nicht nötig ist. Beim CRM, beim Ticketsystem und bei der Lizenzverwaltung ist der Austausch bisher klassisch.","For each connection in the suite, I record whether I’ve verified hybrid exchange, what still blocks the switch or why it doesn’t apply. CRM, ticketing and licensing still use classical key exchange."],["Interne Forschung","Internal research"],["In einer Simulation vergleiche ich verschiedene Handelsstrategien unter denselben Bedingungen. Alle Transaktionen sind virtuell, es fließt kein echtes Geld.","I compare trading strategies under identical conditions in a simulator. All trades are virtual and no real money is involved."],["heute","today"],["Von der Online-Buchung bis zum ersten Ballwechsel in einer automatisierten Tischtennishalle in Mainz.","From online booking to the first rally at an automated table tennis venue in Mainz."],["Eine Buchung im Browser muss vor Ort ankommen. Wer bezahlt hat, möchte die Halle betreten und direkt losspielen.","An online booking has to work at the venue. Once players have paid, they expect to walk in and start a game."],["Mein Beitrag","My contribution"],["Zu zweit haben wir die Anlage geplant, aufgebaut und in Betrieb genommen. Ich betreue die Webanwendung, die Zahlungsabwicklung und die Technik vor Ort. Tests und Releases verantworte ich eigenständig.","The two of us designed, built and launched the venue. I look after the web app, payments and on-site infrastructure. I independently manage testing and releases."],["Technische Umsetzung","How it works"],["Die Buchungsstrecke verbindet Angular, Django REST Framework, PostgreSQL und PayPal. In der Halle arbeiten ein Raspberry Pi, ein Android-Kiosk, ESP32-Taster und die Lichtsteuerung über das lokale Netzwerk zusammen.","The booking flow connects Angular, Django REST Framework, PostgreSQL and PayPal. On site, a Raspberry Pi, Android kiosk, ESP32 buttons and lighting controls work together across the local network."],["Ich untersuche fehlgeschlagene Anmeldungen und Zahlungen über die beteiligten Dienste hinweg. Für Releases trenne ich Test- und Produktivdaten und prüfe die Abläufe mit Playwright, bevor ich über CapRover ausliefere.","I trace sign-in and payment failures across services. For releases, I keep test and production data separate and verify the flows with Playwright before deploying through CapRover."],["Zur Website","Visit the site"],["Bericht im Merkurist","Local press coverage"],["Native Systeme","Native systems"],["Ein Android-Tablet wird über USB zum zweiten Mac-Bildschirm. Touch-Eingaben gehen zurück an den Mac.","An Android tablet becomes a second Mac display over USB, with touch input sent back to the Mac."],["Ein Fenster vom Mac auf das Tablet ziehen und dort mit dem Finger bedienen. Dafür braucht macOS eine zusätzliche Arbeitsfläche.","Move a window from a Mac to a tablet and use it by touch. That requires an additional desktop in macOS."],["Ich habe die macOS-Integration und das Rust-Backend entwickelt. Für Android habe ich den Empfänger des MIT-lizenzierten UScreen-Projekts angepasst und den Rückweg für Touch-Eingaben integriert.","I built the macOS integration and Rust backend. On Android, I adapted the receiver from the MIT-licensed UScreen project and integrated the return path for touch input."],["Swift registriert ein virtuelles Display. Der Mac erfasst das Bild und überträgt es lokal über USB und ADB. Auf dem Tablet dekodiert MediaCodec den Bildstrom. Tippen und Ziehen werden auf dem Mac zu Zeigerereignissen.","Swift registers a virtual display. The Mac captures the screen and sends it locally over USB and ADB. MediaCodec decodes the stream on the tablet. Taps and drags become pointer events on the Mac."],["Auf einem Mac mit M1 Pro und einem DOOGEE U12 habe ich den erweiterten Desktop und die Touch-Steuerung geprüft. Im kontrollierten Bewegungstest erreichte die Pipeline rund 54–55,6 Bilder pro Sekunde. Bei normaler Fensterbewegung lag die Erfassung bei 28,8–43 Bildern pro Sekunde.","I verified the extended desktop and touch input on an M1 Pro Mac and a DOOGEE U12. The pipeline reached about 54–55.6 frames per second in a controlled motion benchmark. During ordinary window movement, capture ran at 28.8–43 frames per second."],["Projektseite","Project website"],["Eine VR-Trainingsplattform, die Fahrschüler und Lehrkräfte durch dieselbe Verkehrssituation führt.","A VR training platform that takes driving students and instructors through the same traffic situation."],["Im Unterricht müssen die VR-Brille und die Anwendung der Lehrkraft dieselbe Szene zur selben Zeit zeigen.","During a lesson, the VR headset and the instructor’s application need to show the same scene at the same time."],["Ich kam als Werkstudent ins zweiköpfige Entwicklerteam. Als Full-Stack-Entwickler und später als Selbstständiger betreute ich Backend, Geräteintegration und den Betrieb der Server über mehrere Jahre.","I joined a two-person development team as a working student. As a full-stack developer and later as an independent contractor, I looked after the backend, device integration and server operations for several years."],["Über WebRTC synchronisierten wir die Pico-G2-Brille mit der Windows-Anwendung. Das Django-Backend verwaltete getrennte Fahrschulen, Benutzerrollen und Lizenzen in PostgreSQL.","We used WebRTC to synchronise the Pico G2 headset with the Windows application. The Django backend managed separate driving schools, roles and licences in PostgreSQL."],["Für die Videoverarbeitung entwickelte ich eine Auftragssteuerung mit Docker, GPU-Verarbeitung und CPU-Ausweichpfad. Sie prüfte Voraussetzungen, wertete Protokolle aus und bereitete die Videos für HLS und WebM auf.","I built a job controller for video processing with Docker, GPU acceleration and a CPU fallback. It checked prerequisites, evaluated logs and prepared videos for HLS and WebM."],["Web-Migration","Web migration"],["Umzug einer Unternehmenswebsite mit neuem Redaktionssystem und automatisierter Veröffentlichung.","Migrating a business website to a new editorial system and automated publishing workflow."],["Die Redaktion sollte Inhalte weiter pflegen können. Nach der Umstellung mussten bestehende Links und Kontaktformulare funktionieren.","Editors needed to keep updating content. Existing links and contact forms had to work after the switch."],["Ich plante den Wechsel des Hostings, richtete das CMS ein und verantwortete den Wechsel der Domain auf die neue Plattform. Für den Fall eines Fehlers bereitete ich einen Rückweg vor.","I planned the hosting move, integrated the CMS and managed the domain cutover. I prepared a rollback path in case the change failed."],["Eleventy erzeugt die Website aus dem Git-Bestand. GitHub Actions und IONOS Deploy Now liefern Vorschau und Live-Version getrennt aus. Die Anmeldung am Sveltia CMS läuft über einen serverseitigen OAuth-Proxy.","Eleventy builds the site from content in Git. GitHub Actions and IONOS Deploy Now publish separate preview and production versions. A server-side OAuth proxy handles Sveltia CMS sign-in."],["Nach dem Wechsel prüfte ich Weiterleitungen, Indexierung und TLS. Eine Testnachricht über das öffentliche Formular zeigte, ob die E-Mail tatsächlich im Zielpostfach ankam.","After cutover I verified redirects, indexing and TLS. A test submission through the public form confirmed whether email reached the intended inbox."],["Vom Maschinenbau zur Software","From mechanical design to software"],["Früher habe ich bei tecsis elektromechanische Baugruppen konstruiert. Heute entwickle ich Software. Mich interessiert immer noch, wie aus einzelnen Teilen ein funktionierendes System wird.","At tecsis I designed electromechanical assemblies. Today I build software. I’m still fascinated by how individual parts come together to form a working system."],["Bei Shopping-Pong lässt sich das direkt ausprobieren. Jemand bucht online einen Tisch, kommt in die Halle und möchte spielen. Dafür müssen Zahlung, Zutritt, Licht und Spielsteuerung zusammenspielen. Genau an solchen Schnittstellen arbeite ich gern.","At Shopping-Pong, you can try it for yourself. Someone books a table online, walks into the venue and wants to play. Payment, entry, lighting and game controls all have to work together. Those connections are where I like to work."],["Deutschland","Germany"],["KI & Automatisierung","AI & automation"],["Ich zerlege Aufgaben in prüfbare Schritte und lege fest, wann ein Agent selbst weiterarbeiten kann und wann jemand entscheiden muss.","I break work into verifiable steps and define when an agent can continue and when a person needs to decide."],["Modellsteuerung · Lokale Inferenz · Agentengedächtnis","Model routing · Local inference · Agent memory"],["Software & Geräte","Software & devices"],["Ich verbinde Weboberflächen, APIs und native Anwendungen mit Geräten wie VR-Brillen, Tablets und Mikrocontrollern.","I connect web interfaces, APIs and native applications to VR headsets, tablets and microcontrollers."],["Infrastruktur & Betrieb","Infrastructure & operations"],["Ich betreibe eigene Server, automatisiere Releases und verfolge Fehler vom Browser bis zum betroffenen Dienst.","I run my own servers, automate releases and trace errors from the browser to the affected service."],["Technisches Produktmanagement","Technical product management"],["Ich gehe Abläufe mit den Menschen durch, die täglich damit arbeiten. Daraus entstehen Anforderungen, Schnittstellen und konkrete Abnahmetests.","I walk through workflows with the people who use them every day. Together we turn those findings into requirements, interfaces and acceptance tests."],["Erfahrung","Experience"],["Werdegang","My path"],["Kurzprofil drucken","Print profile"],["Selbstständiger Softwareentwickler","Independent software developer"],["Selbstständig","Self-employed"],["Ich entwickle und betreibe Webanwendungen und interne Systeme. Für ein Steuerbüro verbinde ich Geschäftsprozesse mit Odoo, Microsoft 365 und einer Windows-Server-Umgebung.","I build and run web applications and internal systems. For a tax office, I connect daily workflows with Odoo, Microsoft 365 and a Windows Server environment."],["Werkstudent → Full-Stack-Entwickler","Working student → Full-stack developer"],["Ich entwickelte mit JavaScript und Python an der VR-Lernplattform und arbeitete an der Geräteanbindung, den Builds und der Cloud-Infrastruktur.","I worked on the VR learning platform in JavaScript and Python, including device connectivity, builds and cloud infrastructure."],["Technischer Produktdesigner","Technical product designer"],["Ich konstruierte elektromechanische Baugruppen, erstellte technische Zeichnungen und untersuchte die mechanische Belastung mit der Finite-Elemente-Methode.","I designed electromechanical assemblies, produced engineering drawings and analysed mechanical loads using finite element analysis."],["Ausbildung & Studium","Education"],["Interactive Media Design (2017–2021) und Informatik (2021–2023), jeweils ohne Abschluss.","Interactive Media Design (2017–2021) and Computer Science (2021–2023), both without a degree."],["Fachoberschule Maschinenbau","Technical college"],["Fachabitur","German advanced technical college entrance qualification, mechanical engineering"],["Abgeschlossene Ausbildung zum Technischen Produktdesigner für Maschinen- und Anlagenbau.","Completed vocational training in technical product design for mechanical and plant engineering."],["Schreib mir","Get in touch"],["Digitale Visitenkarte","Digital business card"],["Impressum","Legal notice"],["Datenschutz","Privacy"],["Nächstes Projekt","Next project"],["Sprache","Language"],["Menü","Menu"],["Interaktive 3D-Skulptur. Mit Maus, Finger oder Pfeiltasten drehen. Mit Pos1 zurücksetzen.","Interactive 3D sculpture. Drag or use arrow keys to rotate. Press Home to reset."],["Darstellung der Skulptur","Sculpture settings"],["Ansicht","View"],["Kacheln","Grid"],["Liste","List"],["E-Mail kopieren","Copy email"],["Nach oben","Back to top"],["Schließen","Close"],["3D-Modell","3D model"]];
@@ -819,38 +877,107 @@ function translate(scope,index) {
     node.setAttribute('aria-label',dictionary[key][index]);
   }
 }
-function selectLanguage(lang,remember){
-  if(lang!=='de'&&lang!=='en')return;
-  if(remember && root.lang===lang)return;
+const NOT_DRAWN='script,style,noscript,template,textarea,select,svg,canvas,.language-switch';
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const LAYOUT_TIME=560,LAYOUT_EASING='cubic-bezier(.45, 0, .2, 1)';
+let switching=false;
+function measureLayout(){
+  const height=innerHeight,displays=new Map(),holders=new Set();
+  const displayOf=el=>{if(!displays.has(el))displays.set(el,getComputedStyle(el).display);return displays.get(el)};
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:node=>{
+    if(node.nodeType===Node.TEXT_NODE)return /\S/.test(node.data)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP;
+    if(node.matches(NOT_DRAWN))return NodeFilter.FILTER_REJECT;
+    if(node.matches('section,footer')){const box=node.getBoundingClientRect();if(box.bottom<-64||box.top>height+64)return NodeFilter.FILTER_REJECT}
+    return NodeFilter.FILTER_SKIP;
+  }});
+  for(let node=walker.nextNode();node;node=walker.nextNode()){
+    let el=node.parentElement;
+    while(el&&el!==document.body&&/^(inline|contents)$/.test(displayOf(el)))el=el.parentElement;
+    if(el&&el!==document.body)holders.add(el);
+  }
+  const sizes=[];
+  for(const el of holders){
+    const box=el.getBoundingClientRect();
+    if(!box.width||box.bottom<-64||box.top>height+64)continue;
+    sizes.push({el,width:el.offsetWidth,height:el.offsetHeight});
+  }
+  return sizes;
+}
+function iconAt(el,end){
+  let node=end?el.lastChild:el.firstChild;
+  while(node&&node.nodeType===Node.TEXT_NODE&&!/\S/.test(node.data))node=end?node.previousSibling:node.nextSibling;
+  return Boolean(node&&node.nodeType===Node.ELEMENT_NODE&&!/\S/.test(node.textContent));
+}
+function animateLayout(sizes){
+  const changes=[];
+  for(const {el,width,height} of sizes){
+    if(!el.isConnected)continue;
+    const w=el.offsetWidth,h=el.offsetHeight;
+    if(Math.abs(w-width)>=1||Math.abs(h-height)>=1)changes.push([el,width,height,w,h]);
+  }
+  for(const [el,width,height,w,h] of changes){
+    const from={boxSizing:'border-box',minHeight:'0px',height:height+'px'};
+    const to={boxSizing:'border-box',minHeight:'0px',height:h+'px'};
+    if(Math.abs(w-width)>=1){
+      Object.assign(from,{minWidth:'0px',width:width+'px'});
+      Object.assign(to,{minWidth:'0px',width:w+'px'});
+      if(Math.abs(h-height)<1)from.whiteSpace=to.whiteSpace='nowrap';
+      const style=getComputedStyle(el);
+      if(style.display.includes('flex')&&style.flexDirection.startsWith('row')){
+        const lead=iconAt(el,false),trail=iconAt(el,true);
+        from.justifyContent=to.justifyContent=lead&&trail?'center':trail?'flex-end':'flex-start';
+      }
+    }
+    el.animate([from,to],{duration:LAYOUT_TIME,easing:LAYOUT_EASING});
+  }
+}
+function showLanguage(lang){
   const index=Number(lang==='en');
-  const focusArea=document.querySelector('dialog[open]');
-  const y=window.innerHeight*.22;
-  const areas=focusArea?[...focusArea.querySelectorAll('h2,h3,details,.product,p')]:[...document.querySelectorAll('main section,main .card,main .job,main details')];
-  const anchor=areas.filter(a=>{const box=a.getBoundingClientRect();return box.top<=y&&box.bottom>y}).pop();
-  const top=anchor?.getBoundingClientRect().top;
-  const moved=root.lang!==lang;
   root.lang=lang;
   document.title=titleByLanguage[index];
   document.querySelector('meta[name=description]').setAttribute('content',descriptionByLanguage[index]);
   translate(document,index);
-  updateModelLabels();
   for(const item of flags)item.setAttribute('aria-pressed',String(item.getAttribute('data-lang')===lang));
   $('feedback').textContent='';
-  if(remember){
-    try{localStorage.setItem('br-portfolio-lang',lang)}catch{}
-    if(anchor&&moved){
-      const offset=anchor.getBoundingClientRect().top-top;
-      if(focusArea)focusArea.scrollTop+=offset;
-      else if(Math.abs(offset)>1)window.scrollBy({top:offset,behavior:'instant'});
-    }
-    if(moved&&!reduced.matches){
-      for(const node of [...document.querySelectorAll('.translation')]){
-        const b=node.getBoundingClientRect();
-        if(b.width>0&&b.top<innerHeight&&b.bottom>0)node.animate?.([{opacity:.38,filter:'blur(2px)'},{opacity:1,filter:'blur(0px)'}],{duration:330,easing:'ease-out'});
-      }
-      const thumb=flags[index];
-      if(thumb.animate)thumb.animate([{transform:'scale(.88)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:390});
-    }
+}
+function moveThumbs(lang){
+  for(const item of flags)item.setAttribute('aria-pressed',String(item.getAttribute('data-lang')===lang));
+  for(const group of document.querySelectorAll('.language-switch')){group.classList.remove('is-moving');void group.offsetWidth;group.classList.add('is-moving')}
+}
+function readingAnchor(){
+  const focusArea=document.querySelector('dialog[open]');
+  const y=window.innerHeight*.22;
+  const areas=focusArea?[...focusArea.querySelectorAll('h2,h3,details,.product,p')]:[...document.querySelectorAll('main section,main .card,main .job,main details')];
+  const anchor=areas.filter(a=>{const box=a.getBoundingClientRect();return box.top<=y&&box.bottom>y}).pop();
+  return {focusArea,anchor,top:anchor?.getBoundingClientRect().top};
+}
+function keepReading({focusArea,anchor,top}){
+  if(!anchor)return;
+  const offset=anchor.getBoundingClientRect().top-top;
+  if(focusArea)focusArea.scrollTop+=offset;
+  else if(Math.abs(offset)>1)window.scrollBy({top:offset,behavior:'instant'});
+}
+async function selectLanguage(lang,remember){
+  if(lang!=='de'&&lang!=='en')return;
+  if(remember&&(root.lang===lang||switching))return;
+  if(!remember){showLanguage(lang);return}
+  try{localStorage.setItem('br-portfolio-lang',lang)}catch{}
+  if(reduced.matches){const place=readingAnchor();showLanguage(lang);keepReading(place);return}
+  switching=true;
+  moveThumbs(lang);
+  root.dataset.languageMorph='out';
+  try{
+    await wait(400);
+    const place=readingAnchor();
+    const sizes=measureLayout();
+    showLanguage(lang);
+    keepReading(place);
+    root.dataset.languageMorph='in';
+    animateLayout(sizes);
+    await wait(LAYOUT_TIME);
+  }finally{
+    delete root.dataset.languageMorph;
+    switching=false;
   }
 }
 for(const button of flags)button.onclick=()=>selectLanguage(button.getAttribute('data-lang'),true);
@@ -863,7 +990,11 @@ function section(){
  const current=menuLinks.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<=innerHeight*.36).pop();
  menuLinks.forEach(a=>a.classList.toggle('active',a===current));
 }
-addEventListener('scroll',section,{passive:true});section();
+const siteHeader=document.querySelector('.site-header');
+function readProgress(){siteHeader.style.setProperty('--read',Math.min(1,Math.max(0,scrollY/Math.max(1,root.scrollHeight-innerHeight))))}
+addEventListener('scroll',()=>{section();readProgress()},{passive:true});section();readProgress();
+matchMedia('(min-width: 901px)').addEventListener('change',e=>{if(e.matches)toggleMenu(false)});
+for(const btn of siteHeader.querySelectorAll('.btn'))btn.addEventListener('pointermove',e=>{const b=btn.getBoundingClientRect();btn.style.setProperty('--mx',(e.clientX-b.left)/b.width*100+'%');btn.style.setProperty('--my',(e.clientY-b.top)/b.height*100+'%')});
 const disp=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit'});
 function time(){const now=new Date();$('clock').textContent=disp.format(now);$('clock').dateTime=now.toISOString()}
 time();setInterval(time,15000);
@@ -1122,22 +1253,6 @@ function softwareRenderer(canvas) {
   };
 }
 
-function updateModelLabels() {
-  const play=$('play');
-  const zoom=$('zoom');
-  const paused=play.getAttribute('data-paused')==='true';
-  const expanded=$('studio').open;
-  function label(button, icon, de, en) {
-    button.title=english()?en:de;
-    button.setAttribute('aria-label',button.title);
-    button.querySelector('use').setAttribute('href','#'+icon);
-  }
-  if(paused) label(play,'run','Animation starten','Play animation');
-  else label(play,'hold','Animation pausieren','Pause animation');
-  if(expanded) label(zoom,'close','Vollbild schließen','Exit full screen');
-  else label(zoom,'expand','3D-Ansicht vergrößern','Enlarge 3D view');
-}
-
 function setupWebGL(gl) {
   const program=gl.createProgram();
   function attach(type,source) {
@@ -1218,10 +1333,8 @@ function createSculpture() {
     stage.classList.add('software');
   }
 
-  const play=$('play');
-  const zoom=$('zoom');
-  const materials=stage.querySelectorAll('[data-material]');
-  let mode=0, phase=0, pitch=0, yaw=0;
+  const mode=0;
+  let phase=0, pitch=0, yaw=0;
   let pointerX=0, pointerY=0, tiltX=0, tiltY=0, velocity=0;
   let visible=true, frame=0, last=0, drag=null, scroll=0;
   let paused=reduced.matches || !!navigator.connection?.saveData;
@@ -1263,8 +1376,6 @@ function createSculpture() {
     if (!paused && !drag) schedule();
   }
   function updatePlay() {
-    play.setAttribute('data-paused', String(paused));
-    updateModelLabels();
     if (paused) {
       entrance=1;
       velocity=0;
@@ -1273,33 +1384,7 @@ function createSculpture() {
     }
     schedule();
   }
-  play.onclick=()=>{paused=!paused; updatePlay();};
   reduced.addEventListener('change',()=>{paused=reduced.matches;updatePlay();},listeners);
-  materials.forEach((button,index)=>{
-    button.setAttribute('aria-pressed',String(index===mode));
-    button.onclick=()=>{
-      mode=index;
-      materials.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
-      if (!paused) velocity=1.2;
-      schedule();
-    };
-  });
-  const studio=$('studio');
-  const mount=stage.parentElement;
-  zoom.onclick=()=>{
-    if (studio.open) { studio.close(); return; }
-    studio.append(stage);
-    studio.showModal();
-    updateModelLabels();
-    zoom.focus({preventScroll:true});
-    resize();
-  };
-  studio.onclose=()=>{
-    mount.append(stage);
-    updateModelLabels();
-    zoom.focus({preventScroll:true});
-    resize();
-  };
   canvas.onpointerdown=event=>{
     if (!event.isPrimary || event.button!==0) return;
     drag={x:event.clientX,y:event.clientY,time:event.timeStamp,id:event.pointerId};
@@ -1346,7 +1431,7 @@ function createSculpture() {
   addEventListener('resize',resize,listeners);
   sizing.observe(canvas);
   window.addEventListener('scroll',()=>{
-    if (!paused && visible && !studio.open) scroll=Math.min(1,window.scrollY/innerHeight);
+    if (!paused && visible) scroll=Math.min(1,window.scrollY/innerHeight);
   },{passive:true,signal:events.signal});
   document.addEventListener('visibilitychange',schedule,listeners);
 
@@ -1357,7 +1442,6 @@ function createSculpture() {
     observer.disconnect();
     sizing.disconnect();
     events.abort();
-    if (studio.open) { studio.close(); mount.append(stage); }
     stage.classList.remove('ready');
   });
   canvas.addEventListener('webglcontextrestored',()=>{
