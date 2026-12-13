@@ -89,13 +89,43 @@ while IFS= read -r pattern; do
 done <<< "$(printf '%s\n' "${PLACEHOLDER_PATTERNS[@]}")"
 
 # Local paths must not appear
+# One exception: the released portfolio lists the product name Tailscale as
+# a technology badge (`<span>Tailscale</span>`). The name alone reveals no
+# network; every other occurrence still fails, and the network patterns
+# below catch tailnet names and addresses.
+RELEASE_PAGE="src/release/portfolio.html"
+TAILSCALE_BADGE="<span>Tailscale</span>"
 while IFS= read -r pattern; do
-  if rg -q -F "$pattern" src public docs README.md 2>/dev/null; then
+  hits=$(rg -F "$pattern" src public docs README.md 2>/dev/null || true)
+  if [[ "$pattern" == "Tailscale" ]]; then
+    hits=$(printf '%s\n' "$hits" | rg -v -F "$RELEASE_PAGE:" || true)
+    if [[ -f "$RELEASE_PAGE" ]]; then
+      badges=$(rg -o -F "$TAILSCALE_BADGE" "$RELEASE_PAGE" | wc -l | tr -d ' ')
+      names=$(rg -o -F "Tailscale" "$RELEASE_PAGE" | wc -l | tr -d ' ')
+      [[ "$names" -ne "$badges" ]] && hits="$hits"$'\n'"$RELEASE_PAGE: Tailscale outside the technology badge"
+    fi
+  fi
+  if [[ -n "${hits//[$'\n ']/}" ]]; then
     red "  LOCAL PATH LEAK: $pattern found in tracked content"
     local_hit=1
     fail=1
   fi
 done <<< "$(printf '%s\n' "${LOCAL_PATTERNS[@]}")"
+
+# Private network details must not appear: tailnet names and addresses in
+# the 100.64.0.0/10 range Tailscale hands out.
+NETWORK_PATTERNS=(
+  '[A-Za-z0-9-]+\.ts\.net'
+  'tailnet'
+  '\b100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]{1,3}\.[0-9]{1,3}\b'
+)
+for pattern in "${NETWORK_PATTERNS[@]}"; do
+  if rg -q -i --pcre2 "$pattern" src public docs README.md 2>/dev/null; then
+    red "  PRIVATE NETWORK LEAK: $pattern found in tracked content"
+    local_hit=1
+    fail=1
+  fi
+done
 
 # Generated junk check
 for generated in "dist" ".astro" "playwright-report" "test-results" ".pnpm-store"; do

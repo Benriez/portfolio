@@ -9,8 +9,7 @@
 # shim directory fails signature verification. This wrapper resolves the
 # situation by preferring the working binary in npm's global prefix.
 #
-# CI is unaffected — GitHub Actions sets up Node 22 and pnpm 12.3.4
-# directly via actions/setup-node + pnpm/action-setup.
+# scripts/publish-pages.sh uses this wrapper for every pnpm step.
 set -euo pipefail
 
 NPM_GLOBAL_BIN="/opt/homebrew/lib/node_modules/pnpm"

@@ -74,7 +74,6 @@ tests/
 
 scripts/                         # Repo-root maintenance scripts
 docs/                            # Engineering documentation
-.github/workflows/               # CI workflow
 public/                          # Static assets served as-is
 ```
 

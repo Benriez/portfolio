@@ -34,7 +34,7 @@ does not depend on.
 | Package manager | pnpm 12.3.4                                           |
 | Toolchain       | Node 22.x LTS                                         |
 | Hosting         | GitHub Pages (`https://benriez.github.io/portfolio/`) |
-| CI              | GitHub Actions                                        |
+| Publishing      | `scripts/publish-pages.sh` → branch `gh-pages`        |
 
 ## Client-side JS boundary
 
@@ -108,7 +108,7 @@ The portfolio intentionally does not grow past:
 - ~10 components in `src/components/`
 - 5 typed content files (`projects`, `experience`, `capabilities`,
   `tech-stack`, `education`)
-- 1 single CI workflow
+- 1 publish script (`scripts/publish-pages.sh`), no CI workflow
 
 See ADR 0003 for the historical move from a runtime BODI visualization
 to the static diagram, and the subsequent decision to retire the

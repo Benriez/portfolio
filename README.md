@@ -20,14 +20,21 @@ both an HR view and an Engineering view (CSS-driven visibility).
 - **Vitest 5** (unit) and **Playwright 1.63** (E2E + axe-core)
 - **Node 22 LTS** runtime (declared in `engines` and CI)
 - **GitHub Pages** (`/portfolio` base path)
-- **GitHub Actions** single workflow
+- **GitHub Pages** from the `gh-pages` branch, published by
+  `scripts/publish-pages.sh` (no CI workflow)
 
 ## Architecture summary
+
+Since December 2026 the home page is the released, self-contained page in
+`src/release/portfolio.html` (served unchanged by `src/pages/index.html.ts`).
+The Astro components, layout and typed content below belong to the earlier
+version of the site; they are no longer rendered, and the unit tests still
+cover the typed content.
 
 | Concern         | Where                                                                 |
 | --------------- | --------------------------------------------------------------------- |
 | Layout shell    | `src/layouts/BaseLayout.astro`                                        |
-| Page            | `src/pages/index.astro` (one page)                                    |
+| Page            | `src/pages/index.html.ts` → `src/release/portfolio.html`              |
 | Components      | `src/components/*.astro`                                              |
 | Content         | `src/data/{projects,experience,capabilities,tech-stack,education}.ts` |
 | Shared types    | `src/types/content.ts`                                                |
@@ -47,7 +54,7 @@ visualization itself has been retired entirely.
 ```sh
 # Requires Node >= 22.12 (declared in package.json engines).
 pnpm install
-pnpm dev          # http://127.0.0.1:4321
+pnpm dev          # http://localhost:4321/portfolio (no trailing slash in dev)
 ```
 
 If your system Node is older, `bash scripts/pnpm22.sh` wraps pnpm under
@@ -73,13 +80,17 @@ the Node 22 LTS provided by Homebrew.
 ## Testing
 
 - **Unit** — pure content and manifest tests under `tests/unit/`.
-- **E2E** — Playwright spins up three real viewports (390, 768, 1440) and
-  runs both modes (HR / Engineering). The `pnpm preview` server is started
-  automatically.
-- **Accessibility** — `@axe-core/playwright` full rule set against both modes.
-- **Motion** — `tests/e2e/motion.spec.ts` covers the staged scroll
-  experience (fast / reverse scroll, anchors, deep links, mode switch,
-  reduced motion, failure path, native scrolling).
+- **E2E** — Playwright runs the released page in four viewports (390, 768,
+  1440 and 3840 × 2160): content, German/English, project dialogs, menu,
+  tiles/list, keyboard, contact and horizontal overflow. Start the site
+  first with `pnpm preview` or `node scripts/static-server.mjs 4321 /portfolio`.
+- **Accessibility** — `@axe-core/playwright` full rule set on the page, in
+  English and with a project dialog open.
+- **Production** — `tests/e2e/production-smoke.spec.ts` compares the live
+  page byte for byte with the release (set `PLAYWRIGHT_PRODUCTION_URL`).
+- **Motion** — `tests/e2e/motion.spec.ts` covers the star field, the comet
+  cycle and reduced motion; `tests/e2e/sculpture.spec.ts` covers the 3D
+  knot (WebGL, software fallback, materials, pause, full screen, touch).
 
 ## Accessibility
 
@@ -96,16 +107,19 @@ the Node 22 LTS provided by Homebrew.
 
 ## Deployment
 
-`master` is the canonical branch. CI runs the full pipeline on every push:
+`master` holds the source. The home page is the released, self-contained
+page in `src/release/portfolio.html`, written byte for byte to
+`dist/index.html` by `src/pages/index.html.ts`. Publishing runs locally,
+without GitHub Actions:
 
 ```
-install → lint → typecheck → unit → build → e2e → deploy (master only)
+install → check → verify → build → byte compare → e2e → gh-pages → live smoke
 ```
 
-GitHub Pages serves the output under `/portfolio`. No CNAME is configured
-until a real domain is acquired.
+`bash scripts/publish-pages.sh` runs all of it and pushes `dist/` to the
+`gh-pages` branch, which GitHub Pages serves under `/portfolio`.
 
-See `docs/deployment.md` for the complete pipeline.
+See `docs/deployment.md` for details.
 
 ## Source tree
 
@@ -123,7 +137,6 @@ See `docs/deployment.md` for the complete pipeline.
 ├── public/
 │   ├── favicon.svg
 │   └── robots.txt
-├── .github/workflows/quality-and-deploy.yml
 ├── docs/
 │   ├── architecture.md
 │   ├── development.md
@@ -135,12 +148,15 @@ See `docs/deployment.md` for the complete pipeline.
 ├── scripts/
 │   ├── verify-docs.sh
 │   ├── check-public-release.sh
+│   ├── publish-pages.sh
+│   ├── static-server.mjs
 │   └── pnpm22.sh
 ├── src/
 │   ├── components/
 │   ├── data/
 │   ├── layouts/BaseLayout.astro
-│   ├── pages/index.astro
+│   ├── pages/index.html.ts       # serves the released page
+│   ├── release/portfolio.html    # the released page (byte for byte)
 │   ├── styles/
 │   └── types/
 └── tests/

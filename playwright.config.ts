@@ -51,5 +51,13 @@ export default defineConfig({
         browserName: "chromium",
       },
     },
+    {
+      name: "desktop-4k",
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 3840, height: 2160 },
+        browserName: "chromium",
+      },
+    },
   ],
 });
