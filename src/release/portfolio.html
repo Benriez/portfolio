@@ -2013,6 +2013,7 @@ for(const btn of siteHeader.querySelectorAll('.btn'))btn.addEventListener('point
 const disp=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit'});
 function time(){const now=new Date();$('clock').textContent=disp.format(now);$('clock').dateTime=now.toISOString()}
 time();setInterval(time,15000);
+if(location.protocol==='https:'&&location.hostname==='benriez.github.io'&&navigator.doNotTrack!=='1'&&!navigator.webdriver){new Image().src='https://riezler-digital.de/brand/p/portfolio.gif?t='+Date.now()}
 for(const button of [$('tiles'),$('rows')])button.onclick=()=>{
  const rows=button.id==='rows';
  document.querySelector('.projects').classList.toggle('rows',rows);

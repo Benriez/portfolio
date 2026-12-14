@@ -46,6 +46,20 @@ test.describe("Portfolio", () => {
     expect(problems).toEqual([]);
   });
 
+  test("sends no statistics request from a local or automated page", async ({ page }) => {
+    // The released page counts visits with a one-pixel beacon, but only on the
+    // real site. Local and automated runs must never reach the statistics host.
+    const requests: string[] = [];
+    page.on("request", (request) => requests.push(request.url()));
+
+    await openHome(page);
+    await page.waitForTimeout(1000);
+    expect(
+      requests.filter((url) => url.includes("riezler-digital.de")),
+      "the statistics beacon must not fire from a local or automated page",
+    ).toEqual([]);
+  });
+
   test("shows five projects, the technology ribbon and the contact address", async ({ page }) => {
     await openHome(page);
     const titles = page.locator("#work .card h3 button.open");
