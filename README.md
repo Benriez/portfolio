@@ -81,11 +81,11 @@ the Node 22 LTS provided by Homebrew.
 
 - **Unit** — pure content and manifest tests under `tests/unit/`.
 - **E2E** — Playwright runs the released page in four viewports (390, 768,
-  1440 and 3840 × 2160): content, German/English, project dialogs, menu,
+  1440 and 3840 × 2160): content, German/English, project pages, menu,
   tiles/list, keyboard, contact and horizontal overflow. Start the site
   first with `pnpm preview` or `node scripts/static-server.mjs 4321 /portfolio`.
 - **Accessibility** — `@axe-core/playwright` full rule set on the page, in
-  English and with a project dialog open.
+  English and with a project page open.
 - **Production** — `tests/e2e/production-smoke.spec.ts` compares the live
   page byte for byte with the release (set `PLAYWRIGHT_PRODUCTION_URL`).
 - **Motion** — `tests/e2e/motion.spec.ts` covers the star field, the comet

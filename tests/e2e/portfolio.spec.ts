@@ -6,11 +6,14 @@ import {
   openHome,
   PROJECTS_DE,
   PROJECTS_EN,
+  PROJECT_ROUTES,
 } from "./support/page";
 
 /**
  * The released portfolio (src/release/portfolio.html): content, language,
- * project dialogs, navigation and contact, in every configured viewport.
+ * project pages, navigation and contact, in every configured viewport.
+ * A project opens as its own page under #projekt/<name>; "← Projekte" and
+ * the browser's back button return to the gallery.
  */
 
 test.describe("Portfolio", () => {
@@ -62,7 +65,7 @@ test.describe("Portfolio", () => {
 
   test("shows five projects, the technology ribbon and the contact address", async ({ page }) => {
     await openHome(page);
-    const titles = page.locator("#work .card h3 button.open");
+    const titles = page.locator("#work .card h3 a.open");
     await expect(titles).toHaveCount(5);
     for (const [index, name] of PROJECTS_DE.entries()) {
       await expect(titles.nth(index)).toContainText(name);
@@ -98,7 +101,7 @@ test.describe("Portfolio", () => {
     await chooseLanguage(page, "en");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator("#work h2")).toContainText("Selected projects");
-    const titles = page.locator("#work .card h3 button.open");
+    const titles = page.locator("#work .card h3 a.open");
     for (const [index, name] of PROJECTS_EN.entries()) {
       await expect(titles.nth(index)).toContainText(name);
     }
@@ -112,45 +115,62 @@ test.describe("Portfolio", () => {
     await expect(page.locator("#work h2")).toContainText("Ausgewählte Projekte");
   });
 
-  test("opens every project, steps through them and closes with Escape", async ({ page }) => {
+  test("opens every project as its own page, steps through them and returns", async ({ page }) => {
     await openHome(page);
-    const dialog = page.locator("dialog#case");
-    await page.locator("#work .card button.open").first().click();
-    await expect(dialog).toBeVisible();
-    await expect(dialog.locator(".dismiss")).toBeFocused();
+    const story = page.locator("main#case");
+    await page.locator("#work .card a.open").first().click();
+    await expect(story).toBeVisible();
+    await expect(page.locator("#main")).toBeHidden();
+    await expect(story.locator("#caseTitle")).toBeFocused();
     for (const [index, name] of DIALOG_TITLES_DE.entries()) {
-      await expect(dialog.locator("#num")).toContainText(`0${index + 1} — 05`);
-      await expect(dialog.locator("#caseTitle")).toContainText(name);
+      await expect(page).toHaveURL(new RegExp(`#projekt/${PROJECT_ROUTES[index]}$`));
+      await expect(story.locator("#caseTitle")).toContainText(name);
+      await expect(page).toHaveTitle(new RegExp(`${name}.*Benjamin Riezler`));
       await expectNoHorizontalOverflow(page);
-      await dialog.locator("#next").click();
+      await story.locator("#next").click();
     }
-    await expect(dialog.locator("#num")).toContainText("01 — 05");
-    await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/#projekt\/ki-plattform$/);
+    // The browser's back button goes to the project before.
+    await page.goBack();
+    await expect(story.locator("#caseTitle")).toContainText("Web-Migration");
+    await story.locator("a.return").click();
+    await expect(story).toBeHidden();
+    await expect(page.locator("#work")).toBeVisible();
+    await expect(page).toHaveTitle(/Benjamin Riezler/);
+  });
+
+  test("opens a project straight from its address", async ({ page }) => {
+    await page.goto("./#projekt/uscreen");
+    await expect(page.locator("main#case #caseTitle")).toContainText("UScreen");
+    await expect(page.locator("#main")).toBeHidden();
   });
 
   test("translates an open project", async ({ page }) => {
     await openHome(page);
-    const dialog = page.locator("dialog#case");
-    await page.locator("#work .card button.open").first().click();
-    await expect(dialog.locator("#caseTitle")).toContainText(
+    const story = page.locator("main#case");
+    await page.locator("#work .card a.open").first().click();
+    await expect(story.locator("#caseTitle")).toContainText(
       "Mein KI-Betriebssystem für Riezler Digital",
     );
-    await dialog.locator('.language-choice[data-lang="en"]').click();
+    await chooseLanguage(page, "en");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(dialog.locator("#caseTitle")).toContainText(
+    await expect(story.locator("#caseTitle")).toContainText(
       "My AI operating system for Riezler Digital",
     );
-    await expect(dialog.locator("#next")).toContainText("Next project");
-    await dialog.locator(".dismiss").click();
-    await expect(dialog).toBeHidden();
+    await expect(story.locator("#next")).toContainText("Next project");
+    // On small screens the language switch sits in the menu: close it first.
+    if ((await page.locator("#menu").getAttribute("aria-expanded")) === "true") {
+      await page.keyboard.press("Escape");
+    }
+    await story.locator("a.return").click();
+    await expect(story).toBeHidden();
     await expect(page.locator("#work h2")).toContainText("Selected projects");
   });
 
   test("describes the AI platform as released", async ({ page }) => {
     await openHome(page);
-    await page.locator("#work .card button.open").first().click();
-    const inside = page.locator("dialog#case #inside");
+    await page.locator("#work .card a.open").first().click();
+    const inside = page.locator("main#case #inside");
     await expect(inside).toContainText("03");
     await expect(inside).toContainText("Qualitätsmessung");
     await expect(inside).toContainText("Tokenverbrauch von Planer und Umsetzer");
@@ -178,14 +198,16 @@ test.describe("Portfolio", () => {
     await openHome(page);
     await page.keyboard.press("Tab");
     await expect(page.locator("a.skip")).toBeFocused();
-    const opener = page.locator("#work .card button.open").nth(2);
+    const opener = page.locator("#work .card a.open").nth(2);
     await opener.focus();
     await page.keyboard.press("Enter");
-    const dialog = page.locator("dialog#case");
-    await expect(dialog).toBeVisible();
-    await expect(dialog.locator("#caseTitle")).toContainText("UScreen");
-    await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
+    const story = page.locator("main#case");
+    await expect(story).toBeVisible();
+    await expect(story.locator("#caseTitle")).toContainText("UScreen");
+    await expect(story.locator("#caseTitle")).toBeFocused();
+    await story.locator("a.return").focus();
+    await page.keyboard.press("Enter");
+    await expect(story).toBeHidden();
   });
 
   test("opens and closes the menu on small screens", async ({ page }) => {

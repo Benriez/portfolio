@@ -53,10 +53,10 @@ test.describe("Production smoke — GitHub Pages", () => {
       expect(body, `production served README content (${marker})`).not.toContain(marker);
     }
 
-    await page.locator("#work .card button.open").first().click();
-    await expect(page.locator("dialog#case")).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(page.locator("dialog#case")).toBeHidden();
+    await page.locator("#work .card a.open").first().click();
+    await expect(page.locator("main#case")).toBeVisible();
+    await page.locator("main#case a.return").click();
+    await expect(page.locator("main#case")).toBeHidden();
     expect(problems).toEqual([]);
   });
 });

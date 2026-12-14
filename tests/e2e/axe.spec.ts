@@ -5,7 +5,7 @@ import { chooseLanguage, openHome } from "./support/page";
 /**
  * Accessibility gate: the full axe-core rule set (WCAG 2.2 including colour
  * contrast and target size) on the page, at its end, in English and with a
- * project dialog open.
+ * project page open.
  */
 
 async function expectNoViolations(page: Page, where: string): Promise<void> {
@@ -33,10 +33,10 @@ test("axe: page in English", async ({ page }) => {
   await expectNoViolations(page, "english");
 });
 
-test("axe: open project dialog", async ({ page }) => {
+test("axe: open project page", async ({ page }) => {
   await openHome(page);
-  await page.locator("#work .card button.open").first().click();
-  await expect(page.locator("dialog#case")).toBeVisible();
+  await page.locator("#work .card a.open").first().click();
+  await expect(page.locator("main#case")).toBeVisible();
   await page.waitForTimeout(800);
-  await expectNoViolations(page, "dialog");
+  await expectNoViolations(page, "project page");
 });

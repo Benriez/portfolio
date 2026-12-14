@@ -49,6 +49,15 @@ export const DIALOG_TITLES_DE = [
   "Web-Migration",
 ] as const;
 
+/** The address of each project page, in gallery order (#projekt/<name>). */
+export const PROJECT_ROUTES = [
+  "ki-plattform",
+  "shopping-pong",
+  "uscreen",
+  "fahrschule360",
+  "web-migration",
+] as const;
+
 export const PROJECTS_EN = [
   "AI platform",
   "Shopping-Pong",
