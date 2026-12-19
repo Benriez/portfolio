@@ -167,7 +167,7 @@ test.describe("Portfolio", () => {
     await expect(page.locator("#work h2")).toContainText("Selected projects");
   });
 
-  test("explains the sales plan, graph modes and safeguards in both languages", async ({
+  test("presents the AI platform without internal business plans in either language", async ({
     page,
   }) => {
     await openHome(page);
@@ -176,7 +176,7 @@ test.describe("Portfolio", () => {
     await card.locator("a.open").click();
     const inside = page.locator("main#case #inside");
     const modes = inside.locator(".horizons details");
-    const figures = inside.locator(".testcount");
+    const technologies = inside.locator(".testcount");
     await expect(inside.locator(".journey .step")).toHaveCount(6);
     await expect(inside).toContainText("Qualitätsmessung");
     await expect(inside).toContainText("Tokenverbrauch");
@@ -189,15 +189,25 @@ test.describe("Portfolio", () => {
     await expect(modes).toContainText("Quality Mode");
     await expect(modes).toContainText("Prototype Mode");
     await expect(modes).toContainText("Der aktive Horizont bleibt offen");
-    await expect(figures.locator("dt")).toHaveText(["Projekte", "Graphen", "Abhängigkeiten"]);
-    await expect(figures.locator("dd")).toHaveText(["5", "16", "23"]);
+    await expect(technologies.locator("dt")).toHaveText([
+      "Graph-Runner",
+      "Getrennte Arbeitsbereiche",
+      "Control Center",
+    ]);
+    await expect(inside).not.toContainText(/vertrieb|\bsales\b/i);
+    await expect(technologies.locator("dd")).toHaveText(["Rust", "Git", "Telegram"]);
     await expectNoHorizontalOverflow(page);
 
     await chooseLanguage(page, "en");
     await expect(inside).toContainText("local models, cloud models or a mix");
     await expect(modes).toContainText("The active horizon stays open");
-    await expect(figures.locator("dt")).toHaveText(["Projects", "Graphs", "Dependencies"]);
-    await expect(figures.locator("dd")).toHaveText(["5", "16", "23"]);
+    await expect(technologies.locator("dt")).toHaveText([
+      "Graph runner",
+      "Isolated worktrees",
+      "Control Center",
+    ]);
+    await expect(inside).not.toContainText(/vertrieb|\bsales\b/i);
+    await expect(technologies.locator("dd")).toHaveText(["Rust", "Git", "Telegram"]);
     await expectNoHorizontalOverflow(page);
   });
 
