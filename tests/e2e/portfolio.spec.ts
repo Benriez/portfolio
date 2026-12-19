@@ -167,23 +167,30 @@ test.describe("Portfolio", () => {
     await expect(page.locator("#work h2")).toContainText("Selected projects");
   });
 
-  test("presents the AI platform briefly without sales details in either language", async ({
+  test("presents the AI platform and its use without sales details in either language", async ({
     page,
   }) => {
     await openHome(page);
     const card = page.locator("#work .card").first();
-    await expect(card).toContainText("Team von KI-Agenten");
+    await expect(card).toContainText("KI-Agenten über mehrere Softwareprojekte");
     await card.locator("a.open").click();
     const article = page.locator("main#case .casecopy");
 
     for (const language of ["de", "en"] as const) {
       if (language === "en") await chooseLanguage(page, language);
-      await expect(article).toContainText(
-        language === "de" ? "Tastatur den Speichern-Button" : "keyboard covers the Save button",
+      await expect(article.locator("h3")).toHaveText(
+        language === "de"
+          ? ["Ein gemeinsames Gedächtnis", "Wer prüft das Ergebnis?"]
+          : ["A shared memory", "Who checks the work?"],
       );
-      await expect(article).toContainText(language === "de" ? "die Agenten" : "the agents");
+      await expect(article.locator(".lead")).toContainText(
+        language === "de" ? "Dokumentenverwaltung" : "document management app",
+      );
+      await expect(article).toContainText(
+        language === "de" ? "Berechtigung fehlt" : "denied access",
+      );
+      await expect(article.locator("p").last()).toContainText("Telegram");
       await expect(article).not.toContainText(/vertrieb|\bsales\b/i);
-      expect((await article.innerText()).trim().split(/\s+/).length).toBeLessThan(90);
       await expectNoHorizontalOverflow(page);
     }
   });
