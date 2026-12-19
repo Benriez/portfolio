@@ -163,36 +163,32 @@ test.describe("Portfolio", () => {
     await expect(page.locator("#work h2")).toContainText("Selected projects");
   });
 
-  test("explains the graph engine and simulates a blocked dependency in both languages", async ({
+  test("explains the graph engine with a static upload example in both languages", async ({
     page,
   }) => {
     await openHome(page);
     await page.locator("#work .card a.open").first().click();
     const article = page.locator("main#case .casecopy");
     const demo = article.locator("figure");
-    const button = demo.getByRole("button");
+    const steps = demo.getByRole("listitem");
     for (const language of ["de", "en"] as const) {
       const de = language === "de";
       if (!de) await chooseLanguage(page, language);
       await expect(article.locator(".lead")).toContainText("Rust");
+      await expect(article).toContainText(de ? "S1 übernimmt" : "S1 handles");
+      await expect(article).toContainText(de ? "Zum Schluss prüft S0" : "Finally, S0 checks");
+      await expect(article).toContainText(de ? "wenn ich sie bestätige" : "Once I approve it");
       await expect(article).toContainText("Quality Mode");
       await expect(article).toContainText("Prototype Mode");
       await expect(article).not.toContainText(/vertrieb|\bsales\b|CRM|Telegram|Control Center/i);
-      await expect(
-        demo.getByText(de ? "Testfehler" : "Test failed", { exact: true }),
-      ).toBeVisible();
-      const waiting = demo.getByText(de ? "Wartet" : "Waiting", { exact: true });
-      await expect(waiting).toBeVisible();
-      await expect(button).toHaveAccessibleName(de ? "Korrektur simulieren" : "Simulate a fix");
-      await button.click();
-      await expect(waiting).toBeHidden();
-      await expect(demo.getByText(de ? "Bereit" : "Ready", { exact: true })).toBeVisible();
-      await expect(demo.getByRole("status")).toContainText(
-        de ? "Beide Änderungen" : "Both changes",
-      );
+      await expect(demo.getByRole("button")).toHaveCount(0);
+      await expect(demo.getByText(de ? "Zwei Kopien" : "Two copies")).toBeVisible();
+      await expect(steps).toHaveCount(3);
+      await expect(steps.nth(0)).toContainText(de ? "S0 · Fehleranalyse" : "S0 · Diagnosis");
+      await expect(steps.nth(1)).toContainText(de ? "S1 · Korrektur" : "S1 · Fix");
+      await expect(steps.nth(2)).toContainText(de ? "S0 · Abschlussprüfung" : "S0 · Final review");
+      await expect(steps.nth(2).getByText(de ? "nur ein Foto" : "only one photo")).toBeVisible();
       await expectNoHorizontalOverflow(page);
-      await button.press("Enter");
-      await expect(waiting).toBeVisible();
     }
   });
 
