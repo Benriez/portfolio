@@ -178,6 +178,17 @@ test.describe("Portfolio", () => {
       await expect(article).toContainText(de ? "S1 übernimmt" : "S1 handles");
       await expect(article).toContainText(de ? "Zum Schluss prüft S0" : "Finally, S0 checks");
       await expect(article).toContainText(de ? "wenn ich sie bestätige" : "Once I approve it");
+      await expect(article.getByText(de ? "Projektgedächtnis" : "project memory")).toBeVisible();
+      await expect(
+        article.getByText(
+          de ? "S1 bekommt den passenden Testhinweis" : "S1 gets a practical test suggestion",
+        ),
+      ).toBeVisible();
+      const scope = article.getByText("North Star");
+      await expect(scope).toContainText(
+        de ? "erhält S1 diese Grenzen" : "S1 gets those boundaries",
+      );
+      await expect(scope).toContainText(de ? "S0 prüft am Ende" : "S0 then checks");
       await expect(article).toContainText("Quality Mode");
       await expect(article).toContainText("Prototype Mode");
       await expect(article).not.toContainText(/vertrieb|\bsales\b|CRM|Telegram|Control Center/i);
