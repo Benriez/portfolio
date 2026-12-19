@@ -167,48 +167,25 @@ test.describe("Portfolio", () => {
     await expect(page.locator("#work h2")).toContainText("Selected projects");
   });
 
-  test("presents the AI platform without internal business plans in either language", async ({
+  test("presents the AI platform briefly without sales details in either language", async ({
     page,
   }) => {
     await openHome(page);
     const card = page.locator("#work .card").first();
-    await expect(card).toContainText("über mehrere Softwareprojekte");
+    await expect(card).toContainText("Team von KI-Agenten");
     await card.locator("a.open").click();
-    const inside = page.locator("main#case #inside");
-    const modes = inside.locator(".horizons details");
-    const technologies = inside.locator(".testcount");
-    await expect(inside.locator(".journey .step")).toHaveCount(6);
-    await expect(inside).toContainText("Qualitätsmessung");
-    await expect(inside).toContainText("Tokenverbrauch");
-    await expect(inside).toContainText("gemeinsame Sicherung von Dokumenten und Passwörtern");
-    await expect(inside).toContainText(/Faktura\s*In Entwicklung/);
-    await expect(inside).toContainText("App-Starter");
-    await expect(inside).not.toContainText("In Einführung");
-    await expect(inside).not.toContainText("sobald ich den neuen Agenten installiert habe");
-    await expect(modes.locator("p").first()).toBeVisible();
-    await expect(modes).toContainText("Quality Mode");
-    await expect(modes).toContainText("Prototype Mode");
-    await expect(modes).toContainText("Der aktive Horizont bleibt offen");
-    await expect(technologies.locator("dt")).toHaveText([
-      "Graph-Runner",
-      "Getrennte Arbeitsbereiche",
-      "Control Center",
-    ]);
-    await expect(inside).not.toContainText(/vertrieb|\bsales\b/i);
-    await expect(technologies.locator("dd")).toHaveText(["Rust", "Git", "Telegram"]);
-    await expectNoHorizontalOverflow(page);
+    const article = page.locator("main#case .casecopy");
 
-    await chooseLanguage(page, "en");
-    await expect(inside).toContainText("local models, cloud models or a mix");
-    await expect(modes).toContainText("The active horizon stays open");
-    await expect(technologies.locator("dt")).toHaveText([
-      "Graph runner",
-      "Isolated worktrees",
-      "Control Center",
-    ]);
-    await expect(inside).not.toContainText(/vertrieb|\bsales\b/i);
-    await expect(technologies.locator("dd")).toHaveText(["Rust", "Git", "Telegram"]);
-    await expectNoHorizontalOverflow(page);
+    for (const language of ["de", "en"] as const) {
+      if (language === "en") await chooseLanguage(page, language);
+      await expect(article).toContainText(
+        language === "de" ? "Tastatur den Speichern-Button" : "keyboard covers the Save button",
+      );
+      await expect(article).toContainText(language === "de" ? "die Agenten" : "the agents");
+      await expect(article).not.toContainText(/vertrieb|\bsales\b/i);
+      expect((await article.innerText()).trim().split(/\s+/).length).toBeLessThan(90);
+      await expectNoHorizontalOverflow(page);
+    }
   });
 
   test("switches the project gallery between tiles and list", async ({ page }) => {
