@@ -33,7 +33,7 @@ export async function expectNoHorizontalOverflow(page: Page): Promise<void> {
 }
 
 export const PROJECTS_DE = [
-  "KI-Plattform",
+  "Graph-Engine",
   "Shopping-Pong",
   "UScreen",
   "Fahrschule360",
@@ -42,7 +42,7 @@ export const PROJECTS_DE = [
 
 /** Headings of the project dialogs, in card order. */
 export const DIALOG_TITLES_DE = [
-  "Mein KI-Betriebssystem für Riezler Digital",
+  "Graph-Engine für KI-Agenten",
   "Shopping-Pong",
   "UScreen",
   "Fahrschule360",
@@ -59,7 +59,7 @@ export const PROJECT_ROUTES = [
 ] as const;
 
 export const PROJECTS_EN = [
-  "AI platform",
+  "Graph Engine",
   "Shopping-Pong",
   "UScreen",
   "Fahrschule360",

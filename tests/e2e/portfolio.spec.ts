@@ -149,14 +149,10 @@ test.describe("Portfolio", () => {
     await openHome(page);
     const story = page.locator("main#case");
     await page.locator("#work .card a.open").first().click();
-    await expect(story.locator("#caseTitle")).toContainText(
-      "Mein KI-Betriebssystem für Riezler Digital",
-    );
+    await expect(story.locator("#caseTitle")).toContainText("Graph-Engine für KI-Agenten");
     await chooseLanguage(page, "en");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(story.locator("#caseTitle")).toContainText(
-      "My AI operating system for Riezler Digital",
-    );
+    await expect(story.locator("#caseTitle")).toContainText("Graph Engine for AI Agents");
     await expect(story.locator("#next")).toContainText("Next project");
     // On small screens the language switch sits in the menu: close it first.
     if ((await page.locator("#menu").getAttribute("aria-expanded")) === "true") {
@@ -167,31 +163,36 @@ test.describe("Portfolio", () => {
     await expect(page.locator("#work h2")).toContainText("Selected projects");
   });
 
-  test("presents the AI platform and its use without sales details in either language", async ({
+  test("explains the graph engine and simulates a blocked dependency in both languages", async ({
     page,
   }) => {
     await openHome(page);
-    const card = page.locator("#work .card").first();
-    await expect(card).toContainText("KI-Agenten über mehrere Softwareprojekte");
-    await card.locator("a.open").click();
+    await page.locator("#work .card a.open").first().click();
     const article = page.locator("main#case .casecopy");
-
+    const demo = article.locator("figure");
+    const button = demo.getByRole("button");
     for (const language of ["de", "en"] as const) {
-      if (language === "en") await chooseLanguage(page, language);
-      await expect(article.locator("h3")).toHaveText(
-        language === "de"
-          ? ["Ein gemeinsames Gedächtnis", "Wer prüft das Ergebnis?"]
-          : ["A shared memory", "Who checks the work?"],
+      const de = language === "de";
+      if (!de) await chooseLanguage(page, language);
+      await expect(article.locator(".lead")).toContainText("Rust");
+      await expect(article).toContainText("Quality Mode");
+      await expect(article).toContainText("Prototype Mode");
+      await expect(article).not.toContainText(/vertrieb|\bsales\b|CRM|Telegram|Control Center/i);
+      await expect(
+        demo.getByText(de ? "Testfehler" : "Test failed", { exact: true }),
+      ).toBeVisible();
+      const waiting = demo.getByText(de ? "Wartet" : "Waiting", { exact: true });
+      await expect(waiting).toBeVisible();
+      await expect(button).toHaveAccessibleName(de ? "Korrektur simulieren" : "Simulate a fix");
+      await button.click();
+      await expect(waiting).toBeHidden();
+      await expect(demo.getByText(de ? "Bereit" : "Ready", { exact: true })).toBeVisible();
+      await expect(demo.getByRole("status")).toContainText(
+        de ? "Beide Änderungen" : "Both changes",
       );
-      await expect(article.locator(".lead")).toContainText(
-        language === "de" ? "Dokumentenverwaltung" : "document management app",
-      );
-      await expect(article).toContainText(
-        language === "de" ? "Berechtigung fehlt" : "denied access",
-      );
-      await expect(article.locator("p").last()).toContainText("Telegram");
-      await expect(article).not.toContainText(/vertrieb|\bsales\b/i);
       await expectNoHorizontalOverflow(page);
+      await button.press("Enter");
+      await expect(waiting).toBeVisible();
     }
   });
 
