@@ -167,18 +167,38 @@ test.describe("Portfolio", () => {
     await expect(page.locator("#work h2")).toContainText("Selected projects");
   });
 
-  test("describes the AI platform as released", async ({ page }) => {
+  test("explains the sales plan, graph modes and safeguards in both languages", async ({
+    page,
+  }) => {
     await openHome(page);
-    await page.locator("#work .card a.open").first().click();
+    const card = page.locator("#work .card").first();
+    await expect(card).toContainText("über mehrere Softwareprojekte");
+    await card.locator("a.open").click();
     const inside = page.locator("main#case #inside");
-    await expect(inside).toContainText("03");
+    const modes = inside.locator(".horizons details");
+    const figures = inside.locator(".testcount");
+    await expect(inside.locator(".journey .step")).toHaveCount(6);
     await expect(inside).toContainText("Qualitätsmessung");
-    await expect(inside).toContainText("Tokenverbrauch von Planer und Umsetzer");
-    await expect(inside).toContainText("sobald ich den neuen Agenten installiert habe");
-    await expect(inside).toContainText(/North Star und Horizonte\s*In Einführung/);
+    await expect(inside).toContainText("Tokenverbrauch");
+    await expect(inside).toContainText("gemeinsame Sicherung von Dokumenten und Passwörtern");
     await expect(inside).toContainText(/Faktura\s*In Entwicklung/);
-    await expect(inside).toContainText("Telegram");
     await expect(inside).toContainText("App-Starter");
+    await expect(inside).not.toContainText("In Einführung");
+    await expect(inside).not.toContainText("sobald ich den neuen Agenten installiert habe");
+    await expect(modes.locator("p").first()).toBeVisible();
+    await expect(modes).toContainText("Quality Mode");
+    await expect(modes).toContainText("Prototype Mode");
+    await expect(modes).toContainText("Der aktive Horizont bleibt offen");
+    await expect(figures.locator("dt")).toHaveText(["Projekte", "Graphen", "Abhängigkeiten"]);
+    await expect(figures.locator("dd")).toHaveText(["5", "16", "23"]);
+    await expectNoHorizontalOverflow(page);
+
+    await chooseLanguage(page, "en");
+    await expect(inside).toContainText("local models, cloud models or a mix");
+    await expect(modes).toContainText("The active horizon stays open");
+    await expect(figures.locator("dt")).toHaveText(["Projects", "Graphs", "Dependencies"]);
+    await expect(figures.locator("dd")).toHaveText(["5", "16", "23"]);
+    await expectNoHorizontalOverflow(page);
   });
 
   test("switches the project gallery between tiles and list", async ({ page }) => {
