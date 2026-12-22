@@ -1,4 +1,5 @@
-import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { test, expect, type Page } from "@playwright/test";
 import {
   chooseLanguage,
   DIALOG_TITLES_DE,
@@ -15,6 +16,58 @@ import {
  * A project opens as its own page under #projekt/<name>; "← Projekte" and
  * the browser's back button return to the gallery.
  */
+
+// The visit counter only fires on the public address, so these tests serve the
+// released page under that address from the file. Every request is intercepted:
+// nothing reaches the real hosts.
+const PUBLIC_URL = "https://benriez.github.io/portfolio/";
+const BEACON_URL = "https://riezler-digital.de/brand/p/portfolio.gif";
+const RELEASE_PAGE = readFileSync(
+  new URL("../../src/release/portfolio.html", import.meta.url),
+  "utf8",
+);
+const EMPTY_GIF = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");
+
+/**
+ * Prepares a visitor on the public address and returns the list that collects
+ * every call of the counter address. Set this up before the page is opened.
+ */
+async function prepareVisitor(
+  page: Page,
+  { doNotTrack, automated }: { doNotTrack: string | null; automated: boolean },
+): Promise<string[]> {
+  const beacons: string[] = [];
+  await page.route("**/*", async (route) => {
+    const url = route.request().url();
+    if (url === PUBLIC_URL) {
+      await route.fulfill({ contentType: "text/html; charset=utf-8", body: RELEASE_PAGE });
+    } else if (url.startsWith(`${BEACON_URL}?`)) {
+      beacons.push(url);
+      await route.fulfill({ contentType: "image/gif", body: EMPTY_GIF });
+    } else if (url.startsWith("data:") || url.startsWith("blob:")) {
+      await route.continue();
+    } else {
+      await route.abort();
+    }
+  });
+  await page.addInitScript(
+    (visitor) => {
+      Object.defineProperty(Navigator.prototype, "doNotTrack", {
+        configurable: true,
+        get: () => visitor.doNotTrack,
+      });
+      // An automated browser keeps the real value, which is true.
+      if (!visitor.automated) {
+        Object.defineProperty(Navigator.prototype, "webdriver", {
+          configurable: true,
+          get: () => false,
+        });
+      }
+    },
+    { doNotTrack, automated },
+  );
+  return beacons;
+}
 
 test.describe("Portfolio", () => {
   test("loads in German, self-contained and without errors", async ({ page, baseURL }) => {
@@ -61,6 +114,60 @@ test.describe("Portfolio", () => {
       requests.filter((url) => url.includes("riezler-digital.de")),
       "the statistics beacon must not fire from a local or automated page",
     ).toEqual([]);
+  });
+
+  test.describe("visit counter", () => {
+    test.use({ baseURL: PUBLIC_URL });
+
+    test("counts a real visit exactly once", async ({ page }) => {
+      const beacons = await prepareVisitor(page, { doNotTrack: null, automated: false });
+      await openHome(page);
+      await expect.poll(() => beacons.length).toBe(1);
+
+      const story = page.locator("main#case");
+      await page.locator('#work .card h3 a.open[href="#projekt/uscreen"]').click();
+      await expect(story.locator("#caseTitle")).toContainText("UScreen");
+      await page.goBack();
+      await expect(story).toBeHidden();
+      await chooseLanguage(page, "en");
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
+
+      // Give a wrong second call time to show up.
+      await page.waitForTimeout(1000);
+      expect(beacons).toHaveLength(1);
+    });
+
+    test("does not count with Do Not Track", async ({ page }) => {
+      const beacons = await prepareVisitor(page, { doNotTrack: "1", automated: false });
+      await openHome(page);
+      expect(await page.evaluate(() => [navigator.doNotTrack, navigator.webdriver])).toEqual([
+        "1",
+        false,
+      ]);
+      await page.waitForTimeout(1000);
+      expect(beacons).toEqual([]);
+    });
+
+    test("does not count an automated browser", async ({ page }) => {
+      const beacons = await prepareVisitor(page, { doNotTrack: null, automated: true });
+      await openHome(page);
+      expect(await page.evaluate(() => [navigator.doNotTrack, navigator.webdriver])).toEqual([
+        null,
+        true,
+      ]);
+      await page.waitForTimeout(1000);
+      expect(beacons).toEqual([]);
+    });
+
+    test("a reload is a new visit", async ({ page }) => {
+      const beacons = await prepareVisitor(page, { doNotTrack: null, automated: false });
+      await openHome(page);
+      await expect.poll(() => beacons.length).toBe(1);
+      await page.reload();
+      await expect.poll(() => beacons.length).toBe(2);
+      await page.waitForTimeout(1000);
+      expect(beacons).toHaveLength(2);
+    });
   });
 
   test("shows five projects, the technology ribbon and the contact address", async ({ page }) => {
