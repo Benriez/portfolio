@@ -152,3 +152,44 @@ visualization, runtime island, or case-study layout.
 
 For the historical record of why the BODI runtime visualization was
 retired entirely, see ADR 0003.
+
+## Visit counter
+
+The released page (`src/release/portfolio.html`) requests one image per
+page load: `https://riezler-digital.de/brand/p/portfolio.gif?t=<timestamp>`.
+A single line of the page script does this, and only when all four
+conditions hold:
+
+- the page is served over `https:`,
+- the hostname is `benriez.github.io`,
+- `navigator.doNotTrack` is not `'1'` (`null`, `'0'` and `'unspecified'`
+  still count),
+- `navigator.webdriver` is false.
+
+`http:`, `127.0.0.1`, other hostnames, Do Not Track `'1'` and automated
+browsers send no request.
+
+Navigation inside the page (opening a project story, going back, switching
+the language, hash changes) does not run the script again and counts
+nothing. A reload runs it again and counts as a new visit. This reload rule
+is provisional and not yet confirmed.
+
+The counter sets no cookie. The page stores the chosen language in
+`localStorage`, which is not used for counting.
+
+Tests:
+
+- `tests/unit/visit-beacon.test.ts` runs the counter line from
+  `portfolio.html` with stubbed `location`, `navigator`, `Image` and `Date`.
+  It checks each condition above and, for each one, a control case that
+  must not fire.
+- The `visit counter` block in `tests/e2e/portfolio.spec.ts` serves the
+  released page under the public address and intercepts every request.
+  Only the counter address is answered and recorded; `data:` and `blob:`
+  pass, everything else is aborted. It checks one call per visit across
+  in-page navigation, no call with Do Not Track or in an automated browser,
+  and a second call after a reload.
+
+Open point: the tests show that the call is made under the stated
+conditions. They do not show that it arrives in the Control Center. Only a
+real visit shows that.
