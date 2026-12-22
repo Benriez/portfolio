@@ -164,7 +164,7 @@ conditions hold:
 - the hostname is `benriez.github.io`,
 - `navigator.doNotTrack` is not `'1'` (`null`, `'0'` and `'unspecified'`
   still count),
-- `navigator.webdriver` is false.
+- `navigator.webdriver` is not truthy (`false` and an unset value both count).
 
 `http:`, `127.0.0.1`, other hostnames, Do Not Track `'1'` and automated
 browsers send no request.

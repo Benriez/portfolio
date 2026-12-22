@@ -79,10 +79,10 @@ the Node 22 LTS provided by Homebrew.
 
 ## Testing
 
-- **Unit** — pure content and manifest tests under `tests/unit/`.
+- **Unit** — content and manifest tests under `tests/unit/`, plus `visit-beacon.test.ts`, which runs the visit counter line of the released page with stubbed browser globals.
 - **E2E** — Playwright runs the released page in four viewports (390, 768,
   1440 and 3840 × 2160): content, German/English, project pages, menu,
-  tiles/list, keyboard, contact and horizontal overflow. Start the site
+  tiles/list, keyboard, contact, horizontal overflow and the visit counter (one call per page load; Do Not Track and automated browsers send none). Start the site
   first with `pnpm preview` or `node scripts/static-server.mjs 4321 /portfolio`.
 - **Accessibility** — `@axe-core/playwright` full rule set on the page, in
   English and with a project page open.
