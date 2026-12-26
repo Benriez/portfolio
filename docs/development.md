@@ -1,5 +1,10 @@
 # Development
 
+> **Earlier version.** Since December 2026 the home page is the self-contained
+> file `src/release/portfolio.html`. The sections from "Source layout" through
+> "Feature boundaries" describe the earlier Astro version of the site, which is
+> no longer rendered. The other sections still apply.
+
 Local development for the Engineering Portfolio.
 
 ## Prerequisites

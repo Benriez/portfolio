@@ -1,5 +1,10 @@
 # Architecture
 
+> **Earlier version.** Since December 2026 the home page is the self-contained
+> file `src/release/portfolio.html`. The stack table and the GitHub Pages
+> constraints below still apply. The other sections describe the earlier Astro
+> version of the site, which is no longer rendered.
+
 The portfolio is a **static Astro** site. The shell is plain HTML/CSS.
 There is no client runtime, no state machine, no controller, no
 JavaScript island for the body content. The only client-side layer is a
