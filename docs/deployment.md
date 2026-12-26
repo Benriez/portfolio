@@ -77,5 +77,6 @@ configured.
 
 - `index.html`: the released portfolio.
 - `favicon.svg`, `robots.txt`.
-- No server logic, no API routes, no client-side telemetry, no requests to
-  other hosts.
+- No server logic and no API routes. The one request to another host is the
+  visit counter image on `riezler-digital.de` (see `docs/development.md`,
+  "Visit counter"). It sets no cookie and is not sent with Do Not Track.

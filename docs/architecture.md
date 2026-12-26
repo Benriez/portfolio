@@ -30,7 +30,7 @@ does not depend on.
 | Layer           | Choice                                                |
 | --------------- | ----------------------------------------------------- |
 | Static site     | Astro 7 (static output)                               |
-| Language        | TypeScript 7 (strict)                                 |
+| Language        | TypeScript 5.9 (strict)                               |
 | Linting         | ESLint 9 (flat config)                                |
 | Formatting      | Prettier 3                                            |
 | Unit tests      | Vitest 5                                              |
