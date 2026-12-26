@@ -9,6 +9,8 @@
 // contract below is unchanged. Any further drift here is a blocking
 // defect for P3 closure.
 
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { projects } from "~/data/projects";
 import { experience } from "~/data/experience";
@@ -70,6 +72,70 @@ const REFERENCE_TECH_STACK_LABELS = [
 ] as const;
 
 // ---------------------------------------------------------------
+// Project cards of the released page, in German and English
+// ---------------------------------------------------------------
+
+// The page does not show src/data/projects.ts, which lists other ids,
+// so the cards are not checked against it.
+const RELEASED_PROJECT_IDS = [
+  "ki-plattform",
+  "shopping-pong",
+  "uscreen",
+  "fahrschule360",
+  "web-migration",
+] as const;
+
+const PAGE = readFileSync(new URL("../../src/release/portfolio.html", import.meta.url), "utf8");
+
+const LANGUAGES = [
+  { lang: "German", index: 0 },
+  { lang: "English", index: 1 },
+] as const;
+
+function pagePart(pattern: RegExp): string {
+  const match = pattern.exec(PAGE);
+  if (!match) throw new Error(`released page: no match for ${pattern.source}`);
+  return match[0];
+}
+
+// The page's own dictionary, translate function and route list.
+const DICTIONARY_SOURCE = pagePart(/^const dictionary=.*;$/m);
+const TRANSLATE_SOURCE = pagePart(/^function translate\(scope,index\) \{$[\s\S]*?^\}$/m);
+const ROUTES_SOURCE = pagePart(/^const routes=.*;$/m);
+
+const dictionary = runInNewContext(`${DICTIONARY_SOURCE} dictionary`) as (string[] | null)[];
+const routes = runInNewContext(`${ROUTES_SOURCE} routes`) as string[];
+
+const CARDS = [...PAGE.matchAll(/<article class="card">[\s\S]*?<\/article>/g)].map(([card]) => {
+  const link = /<a class="open" href="(#projekt\/([^"]+))">/.exec(card);
+  const text = /<p><span class="translation" data-msg="(\d+)">/.exec(card);
+  return { id: link?.[2] ?? "", target: link?.[1] ?? "", message: text?.[1] ?? "" };
+});
+
+// Fills every card description with the page's translate function.
+function translatedCards(words: (string[] | null)[], index: number) {
+  const nodes = CARDS.map((card) => ({
+    textContent: "",
+    getAttribute: () => card.message,
+  }));
+  const scope = {
+    querySelectorAll: (selector: string) => (selector === ".translation" ? nodes : []),
+  };
+  runInNewContext(
+    `${TRANSLATE_SOURCE} translate(scope, index)`,
+    { dictionary: words, scope, index },
+    { timeout: 1000 },
+  );
+  return CARDS.map((card, i) => ({ ...card, description: nodes[i]?.textContent ?? "" }));
+}
+
+function idsWithoutDescription(words: (string[] | null)[], index: number): string[] {
+  return translatedCards(words, index)
+    .filter((card) => !card.description?.trim())
+    .map((card) => card.id);
+}
+
+// ---------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------
 
@@ -86,6 +152,36 @@ describe("OpenDesign content parity (P3 contract)", () => {
     it("keeps exactly one UScreen project and no Odoo project", () => {
       expect(projects.filter((p) => p.title === "UScreen")).toHaveLength(1);
       expect(projects.filter((p) => /odoo/i.test(p.title) || /odoo/i.test(p.id))).toHaveLength(0);
+    });
+  });
+
+  describe("Selected work on the released page", () => {
+    it.each(LANGUAGES)("$lang cards carry the released project ids, in order", ({ index }) => {
+      expect(translatedCards(dictionary, index).map((card) => card.id)).toEqual([
+        ...RELEASED_PROJECT_IDS,
+      ]);
+    });
+
+    it("every card opens the route at its own position", () => {
+      const targets = RELEASED_PROJECT_IDS.map((id) => `#projekt/${id}`);
+
+      expect(CARDS).toHaveLength(RELEASED_PROJECT_IDS.length);
+      expect(CARDS.map((card) => card.target)).toEqual(targets);
+      expect([...routes]).toEqual(targets);
+    });
+
+    it.each(LANGUAGES)("every card has a description in $lang", ({ index }) => {
+      expect(idsWithoutDescription(dictionary, index)).toEqual([]);
+    });
+
+    it("counter-case: a local copy without one English text names that project", () => {
+      const copy = [...dictionary];
+      const message = Number(CARDS.find((card) => card.id === "uscreen")?.message);
+      copy[message] = [copy[message]?.[0] ?? "", ""];
+
+      expect(idsWithoutDescription(copy, 1)).toEqual(["uscreen"]);
+      expect(idsWithoutDescription(copy, 0)).toEqual([]);
+      expect(idsWithoutDescription(dictionary, 1)).toEqual([]);
     });
   });
 
