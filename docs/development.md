@@ -16,7 +16,7 @@ Local development for the Engineering Portfolio.
 | Git     | `>=2.40`    | Trivial; nothing exotic.                              |
 
 > The engines field in `package.json` declares the supported Node range.
-> Use Node 22 LTS in production (CI pins `volta.node = "22.20.2"`).
+> Use Node 22 LTS; `package.json` pins `volta.node = "22.20.2"`.
 
 ## Local toolchain shim
 
@@ -29,8 +29,8 @@ bash scripts/pnpm22.sh --version
 # → 12.3.4
 ```
 
-This wrapper is intentionally **not** required to run the project. CI uses
-official `actions/setup-node@v4` to provision the canonical version.
+This wrapper is not required for local development. `scripts/publish-pages.sh`
+uses it for every pnpm step; there is no CI workflow.
 
 ## Commands
 
@@ -39,7 +39,7 @@ All commands match `package.json` exactly.
 ```sh
 pnpm install               # Install dependencies
 pnpm dev                   # Local dev server (Vite + Astro HMR)
-pnpm preview               # Build + serve the production bundle on :4321
+pnpm preview               # Serve the built bundle on :4321 (run pnpm build first)
 pnpm build                 # Production build (static output to dist/)
 pnpm check                 # Quality gate: lint + format:check + typecheck + tests
 pnpm lint                  # ESLint only
@@ -49,7 +49,7 @@ pnpm format:check          # Prettier with --check
 pnpm typecheck             # Astro check (TypeScript strict)
 pnpm test                  # Vitest run
 pnpm test:watch            # Vitest watch mode
-pnpm test:e2e              # Playwright end-to-end tests (uses preview server)
+pnpm test:e2e              # Playwright end-to-end tests (needs a running pnpm preview)
 pnpm test:e2e:install      # Installs Playwright browsers
 pnpm verify:docs           # Validates documentation freshness
 pnpm verify:public-release # Audits the public-release-safety invariants
