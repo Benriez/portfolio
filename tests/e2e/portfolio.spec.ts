@@ -256,10 +256,14 @@ test.describe("Portfolio", () => {
     await openHome(page);
     const story = page.locator("main#case");
     await page.locator("#work .card a.open").first().click();
-    await expect(story.locator("#caseTitle")).toContainText("Graph-Engine für KI-Agenten");
+    await expect(story.locator("#caseTitle")).toContainText(
+      "Mein KI-Betriebssystem für Riezler Digital",
+    );
     await chooseLanguage(page, "en");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(story.locator("#caseTitle")).toContainText("Graph Engine for AI Agents");
+    await expect(story.locator("#caseTitle")).toContainText(
+      "My AI operating system for Riezler Digital",
+    );
     await expect(story.locator("#next")).toContainText("Next project");
     // On small screens the language switch sits in the menu: close it first.
     if ((await page.locator("#menu").getAttribute("aria-expanded")) === "true") {
